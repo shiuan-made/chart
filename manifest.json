@@ -1,0 +1,11 @@
+{
+  "name": "織鳥 by Shiuan Made",
+  "short_name": "織鳥",
+  "description": "鉤針織圖編輯器",
+  "lang": "zh-Hant",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#FDF8F2",
+  "theme_color": "#667C99",
+  "icons": [{ "src": "icon.png", "sizes": "512x512", "type": "image/png" }]
+}

@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<title>織鳥｜鉤針織圖編輯器 by Shiuan Made</title>
+<meta name="claude:search" content="織鳥 by Shiuan Made，鉤針織圖編輯器：用標準織圖符號畫鉤織圖。可輸入針數自動排成圓圈或橫列，手動放針會磁吸到每一圈、自動算針數；圓形、橢圓形、片織與袋身可分成多個部件，也能畫短針配色圖、放上羊、元寶與文字圖案並預覽鉤出來的樣子，放射與鏡射對稱、描底圖，並匯出 PNG、SVG、PDF 與 IG 貼文尺寸。奶油色與灰藍色介面。Crochet chart editor, crochet pattern maker, similar to Pinpino.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#667C99"><meta name="apple-mobile-web-app-title" content="織鳥">
+<link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700&family=DotGothic16&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/fusion-pixel-8px-monospaced-tc@6.0.1/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/fusion-pixel-10px-monospaced-tc@6.0.1/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/fusion-pixel-12px-monospaced-tc@6.0.1/400.css">
+<style>
+:root{--bg:#FDF8F2;--panel:#F5EDE2;--ink:#464640;--blue:#667C99;--deep:#4C617D;--line:#DDD2C3;--hot:#D9966B;--soft:#E3E8EF}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);color-scheme:light;font:15px/1.5 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;display:grid;grid-template:auto minmax(0,1fr)/232px minmax(0,1fr) 304px;grid-template-areas:"top top top" "pal cv side";overflow:hidden}
+button,input,select{font:inherit;color:inherit}
+button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 11px;min-height:36px;cursor:pointer;white-space:nowrap}
+button:hover{border-color:var(--blue)}
+button[aria-pressed=true],button.main{background:var(--deep);border-color:var(--deep);color:#fff}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid var(--hot);outline-offset:1px}
+input,select{border:1px solid var(--line);background:#fff;border-radius:8px;padding:5px 9px;min-height:36px;width:100%}
+input[type=checkbox]{width:18px;min-height:18px;height:18px;accent-color:var(--deep);flex:none}
+input[type=range]{padding:0;accent-color:var(--deep)}
+h2{font-size:15px;margin:0 0 8px;font-weight:700}
+.row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+label.ck{display:flex;gap:7px;align-items:center}
+.note{font-size:13px;color:#6b675e;margin:6px 0}
+[hidden]{display:none!important}
+@media(max-width:940px){body{grid-template:auto minmax(0,1.25fr) minmax(0,1fr)/minmax(0,1fr) minmax(0,1.25fr);grid-template-areas:"top top" "cv cv" "pal side"}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style></head><body>
+<style>
+[data-ic]{padding:0;width:38px;height:38px;display:inline-grid;place-items:center;flex:none}
+[data-ic] svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+#tip{position:fixed;z-index:9;background:var(--ink);color:#fff;border-radius:7px;padding:4px 10px;font-size:13px;pointer-events:none;white-space:nowrap}
+#tools{position:absolute;left:10px;top:10px;display:grid;gap:4px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:5px}
+#tools button{border-color:transparent;background:transparent;width:42px;height:42px}#tools button[aria-pressed=true]{background:var(--deep)}#tools svg{width:24px;height:24px}
+header{grid-area:top;display:flex;gap:6px 8px;align-items:center;flex-wrap:wrap;padding:8px 14px;background:var(--blue);color:#fff}
+header button{color:var(--ink);border-color:transparent}
+#tabs{flex:1 0 100%;display:flex;gap:4px;overflow-x:auto;margin-bottom:-8px}#tabs button{border-radius:9px 9px 0 0;background:#ffffff2e;color:#fff;border:0;min-height:36px;padding:6px 16px;flex:none}#tabs button[aria-selected=true]{background:var(--bg);color:var(--ink);font-weight:700}#tabs #addPart{background:transparent}
+#title{font:700 20px/1.3 "Noto Serif TC",serif;background:transparent;border-color:transparent;color:#fff;width:auto;flex:1 1 170px}
+#brand{flex:none;display:flex;align-items:center;gap:8px;padding-right:12px;border-right:1px solid #ffffff55;font:700 20px/1.3 "Noto Serif TC",serif}#brand svg{height:30px;width:57px}
+#title:hover{border-color:#ffffff80}#title::placeholder{color:#ffffffb0}
+</style>
+<header>
+<span id="brand" role="img" aria-label="織鳥 by Shiuan Made"><svg viewBox="850 304 416 218" aria-hidden="true"><path d="M877.488 350.733 C877.488 350.733 894.705 314.445 940.223 314.445 C985.741 314.445 1016.49 363.034 1045.397 396.247 C1074.304 429.46 1096.536 448.865 1129.748 451.94 C1162.961 455.015 1247.476 418.009 1258.205 434.995 C1269.92 453.543 1175.387 449.355 1125.568 465.347 C1075.749 481.338 1029.042 519.6 957.964 511.826 C911.543 506.748 835.423 472.452 874.199 371.119 C876.483 365.15 877.488 350.733 877.488 350.733 Z" fill="none" stroke="#FDF8F2" stroke-width="13"/><path d="M877.488 350.733 C877.09 348.009 860.047 356.901 860.047 356.901 C860.047 356.901 858.38 357.827 860.047 359.494 C861.714 361.161 873.015 371.119 873.015 371.119 C873.015 371.119 877.886 353.458 877.488 350.733 Z" fill="#FDF8F2" stroke="#FDF8F2" stroke-width="7.8"/><ellipse cx="905.811" cy="360.667" rx="4.343" ry="6.382" fill="#FDF8F2" stroke="#FDF8F2" stroke-width="9.1"/><path d="M1202.518 439.681 C1214.281 435.878 1255.038 425.184 1258.205 437.661 C1259.826 444.048 1229.838 448.831 1210.598 451.088 C1191.348 453.345 1171.861 456.078 1163.82 456.582 C1161.514 452.323 1147.151 452.347 1139.756 451.874 C1139.756 451.874 1190.754 443.483 1202.518 439.681 Z" fill="#FDF8F2" stroke="#FDF8F2" stroke-width="9.1"/><path d="M1039.615 389.451 C1021.703 375.56 971.022 367.141 960 395.629 C948.958 424.167 984.494 443.936 1026.325 445.35 C1048.152 446.087 1082.498 440.396 1100.412 443.936 C1100.412 443.936 1062.158 404.982 1039.615 389.451 Z" fill="#6584a6" stroke="#FDF8F2" stroke-width="13"/><path d="M1064.864 443.657 C1067.666 444.677 1098.418 460.041 1124.816 458.962 C1127.118 458.868 1105.871 450.897 1098.418 445.416 C1094.28 442.374 1067.249 443.509 1064.874 443.594 C1064.839 443.595 1064.831 443.645 1064.864 443.657 Z" fill="#FDF8F2" stroke="#FDF8F2" stroke-width="7.8"/></svg><b>織鳥</b></span>
+<input id="title" aria-label="織圖名稱" placeholder="未命名織圖" maxlength="60">
+<div class="row"><button id="undo" data-ic="undo" data-tip="復原　Ctrl+Z"></button><button id="redo" data-ic="redo" data-tip="重做　Ctrl+Shift+Z"></button></div>
+<button id="more" data-ic="dots" data-tip="檔案" aria-expanded="false"></button>
+<div class="row" id="files"><button id="new" data-ic="new" data-tip="新檔"></button><button id="open" data-ic="open" data-tip="開啟織圖檔"></button><button id="save" data-ic="save" data-tip="存檔　Ctrl+S"></button><button id="export"><b>匯出</b></button></div>
+<div id="tabs" role="tablist" aria-label="部件"></div>
+<input type="file" id="fileOpen" accept=".json,application/json" hidden><input type="file" id="fileBg" accept="image/*" hidden>
+</header>
+<style>
+#pal{grid-area:pal;background:var(--panel);overflow:auto;padding:12px;border-right:1px solid var(--line)}
+#pal h3{font-size:13px;font-weight:500;margin:12px 0 5px;color:#6b675e}
+.syms{display:grid;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:5px}
+.syms button{padding:4px 2px 5px;display:grid;justify-items:center;white-space:normal;font-size:13px;line-height:1.2;align-content:start}
+.syms svg{width:34px;height:34px}
+.syms button[aria-pressed=true]{background:var(--soft);color:var(--ink);border-color:var(--deep);box-shadow:0 0 0 2px var(--deep)}
+</style>
+<nav id="pal" aria-label="符號"><input id="q" type="search" placeholder="搜尋針法，如 長針、dc" aria-label="搜尋針法"><div id="list"></div></nav>
+<style>
+#cv{grid-area:cv;position:relative;background:#fff;overflow:hidden}
+#svg{width:100%;height:100%;display:block;touch-action:none;user-select:none;-webkit-user-select:none}
+.bar{position:absolute;left:10px;right:10px;display:flex;gap:6px;flex-wrap:wrap;justify-content:center;pointer-events:none}
+.bar>div{pointer-events:auto;display:flex;gap:4px;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:4px}
+.bar button{border-color:transparent;background:transparent;padding:4px 9px}
+.bar button[aria-pressed=true]{background:var(--deep)}
+.bar select{width:auto;border-color:transparent;background:transparent;padding:4px}
+#chip{position:absolute;right:10px;top:10px;font-size:14px;display:flex;gap:10px;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:5px 6px 5px 14px;white-space:nowrap}
+#toast{position:absolute;z-index:2;left:50%;transform:translateX(-50%);top:66px;background:var(--ink);color:#fff;border-radius:10px;padding:8px 14px;max-width:90%;pointer-events:none}
+</style>
+<style>
+body:not(.pix) .px,body:not(.pix) #px,body:not(.pix) #ppal{display:none!important}
+body.pix #side section:not(.px):not(.pt),body.pix #pal,body.pix #svg,body.pix #tools,body.pix .bar,body.pix #chip,body.pix #own,body.pix #mSel{display:none!important}
+#px{position:absolute;inset:0;display:grid;grid-template:minmax(0,1fr) auto/minmax(0,1fr) minmax(0,1fr)}
+#pxG,#pxV{position:relative;overflow:hidden}#pxV{border-left:1px solid var(--line);background:#EFE6D9}
+#px canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}#cG{cursor:crosshair}
+#pxB{grid-column:1/-1;display:flex;gap:4px;align-items:center;justify-content:center;padding:7px;background:var(--bg);border-top:1px solid var(--line);flex-wrap:wrap}#pxB span{width:1px;height:24px;background:var(--line);margin:0 5px}
+#pxVs{position:absolute;left:0;right:0;bottom:10px;display:flex;gap:5px;justify-content:center}#pxVs button{min-height:34px}
+#pxTabs{display:none}
+#ppal{grid-area:pal;background:var(--panel);overflow:auto;padding:12px;border-right:1px solid var(--line)}
+#ppal .tl4{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:14px}#ppal .tl4 button{width:auto;height:46px}#xScl,#tAdd{width:100%;margin:-6px 0 14px}#tArt{display:flex;gap:8px;margin:-6px 0 14px}#tArt button{flex:1}
+#stB{position:absolute;left:0;right:0;top:10px;display:flex;gap:6px;justify-content:center;align-items:center;pointer-events:none}#stB>div{pointer-events:auto;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:5px 6px;display:flex;gap:6px;align-items:center;font-size:14px}
+#xScl[aria-pressed=true]{background:var(--blue,#4B6280);color:#fff}#stB{padding:0 6px}@media(max-width:1300px){#stB>div{gap:4px;padding:5px;flex-wrap:wrap;justify-content:center}#stB i{display:none}#stS{min-width:48px!important}}@media(min-width:601px) and (max-width:1300px){#stB>div{gap:3px!important}#stB button{padding:0 5px!important;min-width:34px!important;width:auto!important;height:38px}#stB [data-ic]{width:34px!important}#stS{min-width:44px!important}}@media(max-width:600px){#stB>div{gap:4px;padding:5px}#stB i{display:none}#stB button{padding-left:8px;padding-right:8px}#stS{min-width:52px!important}}#stS{min-width:64px;text-align:center;font-variant-numeric:tabular-nums;white-space:nowrap}#stB button{white-space:nowrap;min-width:38px}#stB i{width:1px;height:22px;background:var(--line)}
+#cT{width:100%;height:210px;border-radius:10px;border:1px solid var(--line);display:block;margin-top:10px;background:#fff}
+.yarn{display:grid;grid-template-columns:44px minmax(0,1fr) 34px;gap:6px;align-items:center;margin-bottom:6px;padding:4px;border-radius:10px;border:2px solid transparent}
+.yarn.on{border-color:var(--deep);background:#fff}.yarn .sw{width:44px;height:38px;padding:0;border-radius:8px;border:1px solid #46464040}.yarn input{min-height:36px}.yarn label{position:relative;width:34px;height:36px;display:grid;place-items:center;border-radius:8px;border:1px solid var(--line);background:#fff;cursor:pointer}.yarn label svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.yarn label input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+#xRows{list-style:none;margin:10px 0 0;padding:0;font-size:14px}#xRows li{border-top:1px solid var(--line);padding:6px 0;display:grid;grid-template-columns:58px minmax(0,1fr);gap:6px}#xRows li:hover{background:#fff}
+#xRows i,#xCnt i{display:inline-block;width:12px;height:12px;border-radius:3px;border:1px solid #46464050;margin-right:4px;vertical-align:-1px}#xRows span span{white-space:nowrap;margin-right:9px}
+#xCnt div{display:flex;justify-content:space-between;padding:3px 0;font-size:14px}
+</style>
+<main id="cv">
+<svg id="svg" aria-label="織圖畫布"><g id="world"><g id="gBg"></g><g id="gGuide"></g><g id="gEls"></g><g id="gLab"></g><g id="gGhost" opacity=".5" pointer-events="none"></g><g id="gOver"></g></g></svg>
+<div id="tools" role="toolbar" aria-label="工具"><button data-tool="sel" data-ic="sel" data-tip="選取　V"></button><button data-tool="tx" data-ic="tx" data-tip="文字　T"></button><button data-tool="pan" data-ic="pan" data-tip="移動畫面　H，或按住空白鍵"></button></div>
+<div id="own" hidden><b id="ownT"></b><select id="ownL" aria-label="這一圈的起立針鎖數"><option value="1">1 鎖</option><option value="2">2 鎖</option><option value="3">3 鎖</option><option value="4">4 鎖</option><option value="5">5 鎖</option></select><select id="ownC" aria-label="這一圈的起立針算不算針數"><option value="0">不算針數</option><option value="1">算第 1 針</option></select><button id="ownX">跟整張設定一樣</button></div>
+<div id="mSel" hidden><button data-m="dup" data-ic="dup" data-tip="複製"></button><button data-m="flip" data-ic="flip" data-tip="左右翻轉"></button><button data-m="del" data-ic="del" data-tip="刪除"></button><button data-m="more" data-ic="gear" data-tip="角度與大小"></button><button data-m="x" data-ic="x" data-tip="取消選取"></button></div>
+<div id="px"><div id="pxTabs" role="tablist"><button data-pv="g" role="tab">格子</button><button data-pv="v" role="tab">鉤出來的樣子</button></div>
+<div id="pxG"><canvas id="cG" aria-label="配色格子"></canvas><div id="stB" hidden><div><button id="stM" aria-label="縮小">－</button><span id="stS" aria-live="polite"></span><button id="stP" aria-label="放大">＋</button><button id="stR" data-ic="rot" data-tip="轉 90 度　R" aria-label="轉 90 度"></button><button id="stD" data-ic="del" data-tip="刪除這個圖案　Delete" aria-label="刪除這個圖案"></button><i></i><button id="stN">取消</button><button id="stY" class="main">放上去</button></div></div></div><div id="pxV"><canvas id="cV" aria-label="鉤出來的預覽"></canvas><div id="pxVs"><button data-vw="front">正面</button><button data-vw="back">背面</button><button data-vw="all">整圈攤平</button></div></div>
+<div id="pxB"><button id="xFit" data-ic="fit" data-tip="顯示整張圖案"></button><button id="xMir" data-ic="flip" data-tip="左右鏡射著畫　M"></button><span></span><button data-mvp="-1,0" data-ic="al" data-tip="圖案往左移"></button><button data-mvp="0,1" data-ic="au" data-tip="圖案往上移"></button><button data-mvp="0,-1" data-ic="ad" data-tip="圖案往下移"></button><button data-mvp="1,0" data-ic="ar" data-tip="圖案往右移"></button><span></span><button id="xClr" data-tip="所有圖案都清掉">全清</button></div></div>
+<div id="chip" hidden><span id="chipT"></span><button id="chipB"></button></div>
+<div id="toast" role="status" hidden></div>
+<div class="bar" style="bottom:10px">
+<div><button id="snap" data-ic="snap" data-tip="磁吸：自動對齊每一圈（按住 Alt 暫時關閉）"></button><button id="guide" data-ic="ring" data-tip="顯示吸附點"></button><label id="divL" for="div" class="row" style="gap:5px;padding:0 6px;flex-wrap:nowrap">一圈<input id="div" type="number" min="3" max="200" style="width:66px">針</label></div>
+<div><select id="sym" aria-label="對稱"><option value="0">不對稱</option><option value="m">左右鏡射</option><option value="2">旋轉 180 度</option><option value="4">放射 4 等分</option><option value="5">放射 5 等分</option><option value="6">放射 6 等分</option><option value="8">放射 8 等分</option><option value="12">放射 12 等分</option></select><button id="symSel" title="把選取的符號依目前的對稱方式複製">套用到選取</button></div>
+<div id="zooms"><button id="zo" data-ic="minus" data-tip="縮小"></button><span id="pct" style="min-width:44px;text-align:center">100%</span><button id="zi" data-ic="plus" data-tip="放大"></button><button id="fit" data-ic="fit" data-tip="顯示整張織圖"></button></div>
+</div></main>
+<style>
+#side{grid-area:side;background:var(--panel);overflow:auto;border-left:1px solid var(--line)}
+#side section{padding:13px 14px;border-bottom:1px solid var(--line)}
+.f{display:grid;grid-template-columns:98px minmax(0,1fr);gap:7px 8px;align-items:center;margin-top:8px}
+.tl{display:grid;grid-template-columns:52px 78px minmax(0,1fr);gap:6px;align-items:center;margin-top:8px}
+#own{position:absolute;left:74px;top:10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:5px 8px 5px 12px;max-width:calc(100% - 84px)}#own select{width:auto}
+.sq{display:grid;grid-template-columns:minmax(0,1fr) 58px auto 36px;gap:5px;margin-top:5px;align-items:center}
+#seq .sq{grid-template-columns:26px minmax(0,1fr) 58px auto 36px}#seq .grip{width:26px;border-color:transparent;background:transparent;cursor:grab;touch-action:none}#seq .on{background:var(--soft);border-radius:8px;outline:2px solid var(--blue)}
+#seq .ins{display:block;width:100%;min-height:22px;height:22px;margin:3px 0 -2px;padding:0;line-height:1;border:0;background:transparent;color:var(--deep);font-weight:700}#seq .ins:hover{background:var(--soft)}#seq .mv{display:flex;gap:5px;margin:4px 0 0 30px}
+#fly{position:fixed;z-index:8;pointer-events:none;width:54px;height:54px;margin:-27px 0 0 -27px;opacity:.75}
+.syms button{cursor:grab;user-select:none;-webkit-user-select:none}
+#sug{display:grid;gap:5px;margin:8px 0}#sug button{white-space:normal;text-align:start;border-color:var(--blue)}#read .big{font-weight:700;font-size:16px;line-height:1.45}
+#read{background:#fff;border-radius:8px;padding:8px 10px;margin:10px 0;font-size:14px}
+#read b{font-size:20px}.warn{color:#9c4f1f;font-weight:700}
+#groups{list-style:none;margin:0;padding:0}
+#groups li{border-top:1px solid var(--line);padding:8px 0;font-size:14px}
+#groups li>div{display:flex;justify-content:space-between;gap:8px}
+#groups button{min-height:30px;padding:2px 9px;font-size:13px}
+#cols{display:flex;gap:6px;flex-wrap:wrap}
+#cols button{width:32px;height:32px;min-height:0;padding:0;border-radius:50%;border:2px solid #fff}
+#cols button[aria-pressed=true]{outline:3px solid var(--deep)}
+#cols input{width:44px;height:32px;min-height:0;padding:2px}
+dialog{border:0;border-radius:14px;background:var(--bg);color:var(--ink);padding:20px;width:min(440px,92vw)}dialog::backdrop{background:#46464080}
+dialog h2{font:700 24px/1.2 "Noto Serif TC",serif}
+#dlgN .f,#dlgP .f{grid-template-columns:120px 90px}#dlgP #pFromF{grid-template-columns:120px minmax(0,1fr)}
+.fmt{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}.fmt button{white-space:normal;text-align:start;padding:9px 12px}.fmt small{display:block;font-size:13px}
+</style>
+<aside id="side">
+<section id="selBox" data-g="sel" hidden><h2 id="selT"></h2>
+<div class="f" id="txF"><label for="txt">文字</label><input id="txt" maxlength="200"></div>
+<div class="f"><label for="rot">角度</label><input id="rot" type="number" step="5"><label for="siz">大小 %</label><input id="siz" type="number" min="20" max="500" step="10"></div>
+<div class="row" style="margin-top:8px"><button id="dup" data-ic="dup" data-tip="複製一份　Ctrl+D"></button><button id="flip" data-ic="flip" data-tip="左右翻轉"></button><button id="del" data-ic="del" data-tip="刪除　Delete"></button></div></section>
+<section data-g="set" class="pt"><h2>部件</h2><div class="row" style="flex-wrap:nowrap"><input id="pName" aria-label="部件名稱" maxlength="20"><button id="pDel" data-ic="del" data-tip="刪除這個部件"></button></div><div id="pLink" hidden><p class="note" id="pMsg"></p><button id="pFix" hidden></button></div></section>
+<section data-g="set" class="px"><h2>尺寸與鉤法</h2>
+<div class="f" style="margin-top:0"><label for="xW">圖案寬（針）</label><input id="xW" type="number" min="2" max="200"><label for="xH" id="xHL">圖案高（段）</label><input id="xH" type="number" min="2" max="300">
+<label for="xK">鉤法</label><select id="xK"><option value="s">兩片縫合（紅包袋）</option><option value="r">繞圈（袋身、筒狀）</option><option value="f">單片往返（平面織片）</option></select>
+<label for="xR">圖案放法</label><select id="xR"><option value="front">只放正面</option><option value="tile">整圈重複</option></select>
+<label for="xL">一圈針數</label><select id="xL"></select><label for="xN" id="xNL">自訂針數</label><input id="xN" type="number" min="2" max="500">
+<label for="xO" id="xOL">從第幾針開始</label><input id="xO" type="number" min="1" max="500"></div><p class="note" id="xMsg"></p></section>
+<section data-g="set" class="px"><h2>成品大小（公分）</h2>
+<div class="f" style="margin-top:0"><label for="xMw">量到的寬</label><input id="xMw" type="number" min="1" max="200" step="0.1"><label for="xMh">量到的高</label><input id="xMh" type="number" min="1" max="200" step="0.1"><label for="xBill">千元鈔對照</label><select id="xBill"><option value="">不顯示</option><option value="2">對折（8 × 7）</option><option value="1">整張（16 × 7）</option></select></div>
+<p class="note" id="xBm"></p><p class="note">填你實際量到的大小，格子比例和密度會自動跟著算。之後改針數，尺寸就會照這個密度推算。</p>
+<div class="f"><label for="xGs">10 公分幾針</label><input id="xGs" type="number" min="3" max="80" step="0.1"><label for="xGr" id="xGrL">10 公分幾段</label><input id="xGr" type="number" min="3" max="80" step="0.1"></div></section>
+<section data-g="list" class="px"><h2>各色針數</h2><div id="xCnt"></div></section>
+<section data-g="list" class="px"><h2 id="xRT">每段換色順序</h2><p class="note" id="xDir" style="margin-top:0"></p><button id="xCopy">複製換色順序</button><ol id="xRows"></ol></section>
+<section data-g="set"><h2>顏色</h2><div id="cols"></div></section>
+<section data-g="set"><h2>起立針</h2><label class="ck"><input type="checkbox" id="autoT"><span id="autoL"></span></label><p class="note" id="autoN" style="margin-bottom:0">玩偶這類一直繞圈鉤的作品可以關掉。</p>
+<div class="tl"><label for="tl2">中長針</label><select id="tl2"><option value="1">1 鎖</option><option value="2">2 鎖</option><option value="3">3 鎖</option><option value="4">4 鎖</option><option value="5">5 鎖</option></select><select id="tc2" aria-label="中長針起立針算不算針數"><option value="0">不算針數</option><option value="1">算第 1 針</option></select><label for="tl3">長針</label><select id="tl3"><option value="1">1 鎖</option><option value="2">2 鎖</option><option value="3">3 鎖</option><option value="4">4 鎖</option><option value="5">5 鎖</option></select><select id="tc3" aria-label="長針起立針算不算針數"><option value="0">不算針數</option><option value="1">算第 1 針</option></select><label for="tl4">長長針</label><select id="tl4"><option value="1">1 鎖</option><option value="2">2 鎖</option><option value="3">3 鎖</option><option value="4">4 鎖</option><option value="5">5 鎖</option></select><select id="tc4" aria-label="長長針起立針算不算針數"><option value="0">不算針數</option><option value="1">算第 1 針</option></select></div><p class="note" style="margin-bottom:0">短針固定 1 鎖，不算針數。這裡改的是整張織圖；只想改某一圈，點圖上的起立針。</p></section>
+<section data-g="gen"><h2 id="genT">新增一圈</h2>
+<div class="row" id="kinds"><button data-kind="round">圓形</button><button data-kind="oval">橢圓形</button><button data-kind="row">片織</button></div><p class="note" id="kindN" style="margin:0"></p>
+<div class="f" id="chF"><label for="chN">起針鎖數</label><input id="chN" type="number" min="3" max="200"></div>
+<p class="note" id="ovN" style="margin:8px 0 0"></p>
+<div class="row" id="quick" style="margin-top:8px"><button data-q="6">加 6 針</button><button data-q="0">不加減</button><button data-q="-6">減 6 針</button><button id="hole" hidden data-tip="長針 1、鎖針 1，讓繩子穿過去">穿繩孔</button></div>
+<div id="seq" style="margin-top:8px"></div>
+<div class="row" style="margin-top:6px"><button id="addSeq"></button><button id="shift" hidden></button></div>
+<div class="f"><label for="rep" id="repL">以上重複幾次</label><input id="rep" type="number" min="1" max="200">
+<label for="wk" id="wkL">鉤法</label><select id="wk"><option value="r">繞圈（同方向）</option><option value="f">往返（每圈翻面）</option></select>
+<label for="turn">起立針</label><select id="turn"><option value="none">不畫</option><option value="auto">有</option></select>
+<label for="rad" id="radL">半徑</label><input id="rad" type="number" placeholder="自動">
+<label for="start" id="startL">起點角度</label><input id="start" type="number" step="5">
+<label for="dir" id="dirL">方向</label><select id="dir"><option value="-1">逆時針（右手）</option><option value="1">順時針（左手）</option></select></div>
+<div id="read" aria-live="polite"></div><div id="sug"></div>
+<div class="row" id="genR"><button class="main" id="gen">加到織圖</button><button id="cancel" hidden>取消編輯</button></div></section>
+<section data-g="list"><h2>圈數與針數</h2><ul id="groups"></ul>
+<label class="ck" style="margin-top:6px"><input type="checkbox" id="labels">在織圖上標示圈／列數</label>
+<button id="copyTxt" style="margin-top:8px">複製文字織圖</button></section>
+<section data-g="set"><h2>輔助</h2>
+<label class="ck"><input type="checkbox" id="orient">放符號時自動朝向圓心</label>
+<div class="row" style="margin-top:8px"><button id="bgAdd">放入底圖描繪</button><button id="bgDel">移除底圖</button></div>
+<div class="f" id="bgF"><label for="bgO">底圖濃度</label><input id="bgO" type="range" min="5" max="100"><label for="bgW">底圖寬度</label><input id="bgW" type="number" min="20" max="5000" step="20"></div>
+<p class="note">在已經放好的針上再放一次，會換成新的針法。</p>
+<p class="note">可以點左邊的符號再點畫布連續放，或直接把符號拖到畫布放一針。下一圈的吸附點由上一圈決定：加針會有 2 個點，減針 1 個點。放滿一圈就會自動算成一圈。</p>
+<p class="note">快捷鍵：V 選取、T 文字、H 移動畫面、Ctrl+C／V 複製貼上、[ ] 旋轉、方向鍵微調、Delete 刪除。雙擊任一針可選取整圈，Enter 完成目前這一圈。</p>
+<p class="note">內容會暫存在這個瀏覽器。重要的織圖請按「存檔」留一份檔案。</p></section>
+</aside>
+<style>
+#nav,#more,#mSel{display:none}
+@media(max-width:940px){#pxB{padding:4px}}
+@media(max-width:600px){
+body{grid-template:auto minmax(0,1fr) auto auto auto/minmax(0,1fr);grid-template-areas:"top" "cv" "side" "pal" "nav"}
+input,select{font-size:16px}
+header{position:relative;padding:6px 10px;gap:6px}#brand{padding:0;border:0}#brand b{display:none}#brand svg{height:25px;width:48px}#title{flex:1 1 90px;font-size:18px;padding:4px}
+#more{display:inline-grid}#more svg{stroke-width:3.6}body[data-sheet] #cv .bar{display:none}#tabs{margin-bottom:-6px}
+#files{display:none;position:absolute;z-index:6;right:8px;top:50px;background:var(--bg);border-radius:12px;padding:8px;box-shadow:0 6px 24px #46464055;flex-direction:column;align-items:stretch;min-width:150px}#files.open{display:flex}
+#files button{width:100%;min-height:46px;display:flex;align-items:center;gap:10px;justify-content:flex-start;padding:0 14px;border-color:var(--line)}#files [data-ic]::after{content:attr(aria-label)}
+#pal{border:0;border-top:1px solid var(--line);padding:6px 8px;overflow-x:auto;overflow-y:hidden}#q,#pal h3,#pal .note{display:none}
+#list{display:flex;gap:5px;width:max-content}.syms{display:flex;gap:5px}.syms button{width:66px;height:80px;flex:none;overflow:hidden}.syms svg{width:30px;height:30px}#pal .row{flex-wrap:nowrap}#pal .row button{min-height:80px}
+#nav{grid-area:nav;display:grid;grid-template-columns:repeat(4,1fr);background:var(--panel);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0)}
+#nav button{border:0;border-radius:0;background:transparent;width:auto;height:54px;padding:4px;display:grid;justify-items:center;gap:1px;font-size:13px}#nav button[aria-pressed=true]{background:var(--soft);color:var(--deep);font-weight:700}#nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#side{display:none;border:0;border-top:2px solid var(--blue);max-height:50vh;max-height:50dvh}#side section{display:none}
+body[data-sheet] #side{display:block}body[data-sheet] #pal{display:none}
+body[data-sheet=gen] #side section[data-g=gen],body[data-sheet=list] #side section[data-g=list],body[data-sheet=set] #side section[data-g=set],body[data-sheet=sel] #side section[data-g=sel]:not([hidden]){display:block}
+#genR{position:sticky;bottom:0;background:var(--panel);padding:8px 0;margin-bottom:-13px}#gen{flex:1;min-height:46px}
+#cv .bar{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;pointer-events:auto;left:0;right:0;padding:0 8px;scrollbar-width:none}#cv .bar>div{flex:none}#zooms{order:-1}#zo,#zi,#pct{display:none}
+#mSel:not([hidden]){display:flex;gap:4px;position:absolute;z-index:2;left:50%;transform:translateX(-50%);bottom:66px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:5px}#mSel button{width:44px;height:44px}
+#own{left:8px;top:auto;bottom:126px;max-width:calc(100% - 16px)}#chip{font-size:13px}
+#px{grid-template:auto minmax(0,1fr) auto/minmax(0,1fr)}#pxTabs{display:flex;gap:6px;padding:6px 10px;justify-content:center;background:var(--bg)}#pxTabs button{flex:1}
+#pxG,#pxV{grid-area:2/1;border:0}#px[data-pv=g] #pxV,#px[data-pv=v] #pxG{visibility:hidden}#pxB{flex-wrap:nowrap;justify-content:space-between;padding:4px 6px}#pxB span{display:none}
+#ppal{border:0;border-top:1px solid var(--line);display:flex;gap:6px;padding:7px 8px;align-items:center;overflow-x:auto}#ppal .tl4{display:flex;margin:0;flex:none}#ppal .tl4 button{width:44px}#yarns{display:flex;gap:4px;flex:none}.yarn{grid-template-columns:44px 34px;margin:0;padding:3px}.yarn input[type=text]{display:none}#ppal>button{flex:none}#ppal>#tArt{margin:0;flex:none}#ppal>#xScl,#ppal>#tAdd{margin:0;width:auto;white-space:nowrap}
+body[data-sheet] #ppal{display:none}body.pix #nav{grid-template-columns:repeat(3,1fr)}body.pix #nav [data-sh=gen]{display:none}body[data-sheet] #pxB,body[data-sheet] #pxVs{display:none}
+#toast{top:10px;left:calc(50% + 32px);width:max-content;max-width:calc(100% - 84px)}#tip{display:none}
+.tl{grid-template-columns:60px 84px minmax(0,1fr)}
+}
+@media(max-width:600px) and (max-height:500px){#side{max-height:60vh}}
+</style>
+<aside id="ppal" aria-label="配色工具"><div class="tl4"><button data-pt="pen" data-ic="edit" data-tip="筆刷　B"></button><button data-pt="era" data-ic="era" data-tip="橡皮擦（塗回底色）　E"></button><button data-pt="fill" data-ic="fill" data-tip="油漆桶　G"></button><button data-pt="pick" data-ic="pick" data-tip="吸色　I"></button></div>
+<button id="xScl"><b>調整圖案</b></button><button id="tAdd"><b>文字變圖案</b></button><div id="tArt"><button id="tShp"><b>＋ 羊</b></button><button id="tIng"><b>＋ 元寶</b></button></div>
+<div id="yarns"></div><button id="yAdd">＋ 毛線顏色</button><button id="yDel">刪除目前顏色</button></aside>
+<nav id="nav" aria-label="手機功能列"><button data-sh="">針法</button><button data-sh="gen">自動排</button><button data-sh="list">圈數</button><button data-sh="set">設定</button></nav>
+<dialog id="dlgN" aria-labelledby="dlgNT"><h2 id="dlgNT">新的織圖</h2><p class="note">一張織圖只用一種織法。</p>
+<div class="fmt"><button data-new="round"><b>圓形</b><small>環形起針。玩偶、杯墊、圓底包</small></button><button data-new="oval"><b>橢圓形</b><small>鎖針起針、繞圈鉤。橢圓底包、束口袋底</small></button><button data-new="row"><b>片織</b><small>鎖針起針、來回鉤。圍巾、花樣織片</small></button><button data-new="pix" style="grid-column:1/-1"><b>配色圖</b><small>一格一針填顏色，也能放羊和元寶的圖案、把文字變圖案。紅包袋、包包</small></button></div>
+<div class="f" style="margin-bottom:14px"><label for="newCh">橢圓起針鎖數</label><input id="newCh" type="number" min="3" max="200" value="12"></div>
+<button id="dlgNX">取消</button></dialog>
+<dialog id="dlgP" aria-labelledby="dlgPT"><h2 id="dlgPT">新增部件</h2><p class="note" id="pNo">袋身要接在鉤好的底部上，請先在底部放至少一圈。</p>
+<div class="f" id="pFromF"><label for="pFrom">袋身接在</label><select id="pFrom"></select></div>
+<div class="fmt"><button id="pBody"><b>袋身</b><small>接著底部往上鉤，攤平來畫</small></button><button data-part="row"><b>片織</b><small>綁繩、背帶、袋蓋</small></button><button data-part="round"><b>圓形</b><small>另一個圓底或裝飾</small></button><button data-part="oval"><b>橢圓形</b><small>鎖針起針、繞圈鉤</small></button><button data-part="pix" style="grid-column:1/-1"><b>配色圖</b><small>一格一針填顏色，可以接袋身的針數</small></button></div>
+<div class="f" style="margin-bottom:14px"><label for="pCh">橢圓起針鎖數</label><input id="pCh" type="number" min="3" max="200" value="12"></div>
+<button id="dlgPX">取消</button></dialog>
+<dialog id="dlgW" aria-labelledby="dlgWT"><h2 id="dlgWT">文字變圖案</h2>
+<div class="f"><label for="wT">文字</label><input id="wT" maxlength="12" value="福" placeholder="福、春、名字">
+<label for="wF">字型</label><select id="wF"><option value="dot">點陣字（格子最乾淨）</option><option value="sans">黑體</option><option value="serif">明體</option></select>
+<label for="wD">方向</label><select id="wD"><option value="h">橫的</option><option value="v">直的</option></select>
+<label for="wH" id="wHL">字的高度</label><input id="wH" type="range" min="4" max="60"><label for="wB" id="wBL">筆畫粗細</label><input id="wB" type="range" min="15" max="80" value="50"></div>
+<canvas id="cT" aria-label="文字格子預覽"></canvas><p class="note" id="wM" aria-live="polite"></p>
+<div class="row" style="margin-top:12px"><button id="wY" class="main">放到格子上</button><button id="wN">取消</button></div></dialog>
+<div id="tip" role="tooltip" hidden></div>
+<svg id="fly" hidden></svg>
+<dialog id="dlg" aria-labelledby="dlgT"><h2 id="dlgT">匯出織圖</h2>
+<label class="ck"><input type="checkbox" id="oTitle" checked>附標題</label>
+<label class="ck" style="margin-top:6px"><input type="checkbox" id="oLeg" checked>附符號說明</label>
+<label class="ck" style="margin-top:6px"><input type="checkbox" id="oTr">PNG 透明背景</label>
+<div class="fmt"><button data-x="png"><b>PNG</b><small>依織圖大小，高解析</small></button><button data-x="ig"><b>IG 貼文</b><small>1080 × 1350，奶油底</small></button><button data-x="pdf"><b>PDF</b><small>A4，寬的織圖自動橫式</small></button><button data-x="svg"><b>SVG</b><small>向量檔，只含織圖</small></button></div>
+<p class="note" id="oNote" hidden>PDF 會包含全部部件，每個部件一頁；其他格式只匯出目前這個部件。</p>
+<button id="dlgX">關閉</button></dialog>
+<script>
+{
+const fl=k=>k==='row'||k==='body';
+const $=i=>document.getElementById(i),qa=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),R=n=>Math.round(n*100)/100,rad=d=>d*Math.PI/180;
+/* ---------- 圖示與提示 ---------- */
+const IC={rot:'M20 11a8 8 0 1 0-2.3 6.3M20 4v7h-7',scl:'M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7',sel:'M5 3l14 8.2-6.2 1.6L9.4 19z',tx:'M5 7V5h14v2M12 5v14M9 19h6',pan:'M18 11V6a2 2 0 0 0-4 0M14 10V4a2 2 0 0 0-4 0v2M10 10.5V6a2 2 0 0 0-4 0v8M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-6-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15',
+undo:'M9 14L4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11',redo:'M15 14l5-5-5-5M20 9H9.5a5.5 5.5 0 0 0 0 11H13',new:'M14 2H6v20h12V6zM14 2v4h4M12 11v6M9 14h6',open:'M3 19V5h6l2 3h10v11z',save:'M4 4h13l3 3v13H4zM8 4v5h7V4M7 20v-7h10v7',
+snap:'M5 3v9a7 7 0 0 0 14 0V3h-4.5v9a2.5 2.5 0 0 1-5 0V3zM5 7.5h4.500M14.5 7.500H19',ring:'M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0M8 12a4 4 0 1 0 8 0a4 4 0 1 0-8 0M12 12h.01',cells:'M4 4h16v16H4zM4 9.300h16M4 14.700h16M9.3 4v16M14.7 4v16',
+minus:'M5 12h14',plus:'M5 12h14M12 5v14',fit:'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5',dup:'M9 9h11v11H9zM5 15H4V4h11v1',flip:'M12 3v18M8.5 7L3 17h5.500zM15.5 7L21 17h-5.500z',del:'M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6M14 11v6',grip:'M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01',era:'M8 20h12M5 14l8-9 6 6-8 9H8z',fill:'M5 11l7-7 8 8-7 7a2 2 0 0 1-2.8 0L5 13.800a2 2 0 0 1 0-2.800zM12 4L9 1.500M21 16c1 1.6 1.5 2.6 1.5 3.400a1.5 1.5 0 0 1-3 0c0-.8.5-1.8 1.5-3.4',pick:'M4 20l1-4 9-9 3 3-9 9zM13 6l2-2a2.8 2.8 0 0 1 4 4l-2 2',al:'M19 12H5M11 6l-6 6 6 6',ar:'M5 12h14M13 6l6 6-6 6',au:'M12 19V5M6 11l6-6 6 6',ad:'M12 5v14M6 13l6 6 6-6',dots:'M5 12h.01M12 12h.01M19 12h.01',list:'M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01',gear:'M4 7h9M17 7h3M4 17h3M11 17h9M13 7a2 2 0 1 0 4 0a2 2 0 1 0-4 0M7 17a2 2 0 1 0 4 0a2 2 0 1 0-4 0',wand:'M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M18 6l-2.5 2.5M8.5 15.5L6 18',x:'M6 6l12 12M18 6L6 18',edit:'M4 20l1-5L16 4l4 4L9 19z'};
+const icon=(b,n=b.dataset.ic)=>{b.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${IC[n]}"/></svg>`;b.setAttribute('aria-label',b.dataset.tip.split('　')[0])};
+qa('[data-ic]').forEach(b=>icon(b));
+const tip=b=>{const t=$('tip');t.hidden=!b;if(!b)return;t.textContent=b.dataset.tip;const q=b.getBoundingClientRect(),w=t.offsetWidth,h=t.offsetHeight,sd=b.closest('#tools');t.style.left=Math.max(6,Math.min(innerWidth-w-6,sd?q.right+10:q.left+q.width/2-w/2))+'px';t.style.top=(sd?q.top+q.height/2-h/2:q.bottom+h+10>innerHeight?q.top-h-7:q.bottom+7)+'px'};
+addEventListener('pointerover',e=>{if(e.pointerType==='mouse')tip(e.target.closest?.('[data-tip]'))});addEventListener('focusin',e=>tip(e.target.matches(':focus-visible')?e.target.closest('[data-tip]'):null));addEventListener('pointerdown',()=>tip(null));
+/* ---------- 符號：每個以 (0,0) 為中心，底部朝下 ---------- */
+const L=(a,b,c,d)=>`M${R(a)} ${R(b)}L${R(c)} ${R(d)}`,E=(x,y,rx,ry)=>`M${R(x-rx)} ${R(y)}a${rx} ${ry} 0 1 0 ${2*rx} 0a${rx} ${ry} 0 1 0 ${-2*rx} 0Z`;
+// 針柱：從底 (x0,y0) 到頂 (x1,y1)，n 條斜線，bar 頂部橫線
+const post=(x0,y0,x1,y1,n,bar=5)=>{const l=Math.hypot(x1-x0,y1-y0),ux=(x1-x0)/l,uy=(y1-y0)/l,px=-uy,py=ux;let d=L(x0,y0,x1,y1);
+ if(bar)d+=L(x1-px*bar,y1-py*bar,x1+px*bar,y1+py*bar);
+ for(let i=0;i<n;i++){const t=l*.5+(i-(n-1)/2)*5+1,cx=x0+ux*t,cy=y0+uy*t;d+=L(cx-px*3.5+ux*2,cy-py*3.5+uy*2,cx+px*3.5-ux*2,cy+py*3.5-uy*2)}return d};
+const fan=(k,h,n,s)=>{let d='';for(let i=0;i<k;i++)d+=post(0,h/2,(i-(k-1)/2)*s,-h/2+Math.abs(i-(k-1)/2)*1.2,n,4);return d};
+const join=(k,h,n,s)=>{let d=L(-5,-h/2,5,-h/2);for(let i=0;i<k;i++)d+=post((i-(k-1)/2)*s,h/2,0,-h/2,n,0);return d};
+const lens=(k,h,n)=>{let d=L(-5,-h/2,5,-h/2);for(let i=0;i<k;i++){const b=(i-(k-1)/2)*(k>3?5:8);d+=`M0 ${h/2}Q${b*1.5} 0 0 ${-h/2}`;if(n)d+=L(b*.75-2.6,-1.8,b*.75+2.6,1.8)}return d};
+const X=L(-6,-6,6,6)+L(-6,6,6,-6),stack=n=>{let d='';for(let i=0;i<n;i++)d+=E(0,(i-(n-1)/2)*10,3,5);return d};
+// id:[名稱,縮寫,分類,寬,高,產生針數,用掉針數,線條,填色]
+const S={
+mr:['環形起針','MR',0,20,20,0,0,E(0,0,8,8)+'M8 0Q10 6 6 10'],
+ch:['鎖針','ch',0,17,9,0,0,E(0,0,8,3.8)],
+sl:['引拔針','sl st',0,10,8,1,1,'',E(0,0,4,3)],
+c1:['起立針 1 鎖','ch1',5,8,12,0,0,stack(1)],c2:['起立針 2 鎖','ch2',5,8,22,0,0,stack(2)],c3:['起立針 3 鎖','ch3',5,8,32,0,0,stack(3)],c4:['起立針 4 鎖','ch4',5,8,42,0,0,stack(4)],c5:['起立針 5 鎖','ch5',5,8,52,0,0,stack(5)],
+pic:['結粒針','picot',0,19,20,0,0,E(0,-5.5,6,2.6)+'M-8 -3A4.6 2 67 1 0 -4.4 5.4A4.6 2 67 1 0 -8 -3ZM8 -3A4.6 2 113 1 1 4.4 5.4A4.6 2 113 1 1 8 -3Z',E(0,8,2.6,1.7)],
+sc:['短針','sc',1,15,15,1,1,X],sp:['短針（十字）','sc',1,15,15,1,1,L(-6.5,0,6.5,0)+L(0,-6.5,0,6.5)],
+si:['短針加針','inc',1,18,16,2,1,'M-7 -7L0 7L7 -7'],si3:['短針 3 針加針','sc3 inc',1,22,18,3,1,'M-9.5 -8L0 8L9.5 -8M0 8V2'+L(-3,-7,3,-1)+L(-3,-1,3,-7)],
+sd:['短針減針','dec',1,18,16,1,2,'M-7 7L0 -7L7 7'],sd3:['短針 3 併針','sc3tog',1,20,16,1,3,'M-8 7L0 -7L8 7M0 7V-7'+L(-7.6,1.6,-3.6,3.9)+L(-2.5,2.7,2.5,2.7)+L(3.6,3.9,7.6,1.6)],
+blo:['短針筋編','sc BLO',1,16,19,1,1,'M-6 -8L6 4M-6 4L6 -8M-7 8H7'],crab:['逆短針','rev sc',1,16,20,1,1,'M-6 -3L6 9M-6 9L6 -3M-7 -7q3.5 -4 7 0t7 0'],
+h:['中長針','hdc',2,14,26,1,1,post(0,12,0,-12,0,6)],hi:['中長針加針','hdc inc',2,24,26,2,1,fan(2,24,0,14)],hd:['中長針減針','hdc2tog',2,20,26,1,2,join(2,24,0,14)],puff:['中長針玉針','puff',2,18,28,1,1,lens(3,26,0)],
+d:['長針','dc',3,14,34,1,1,post(0,16,0,-16,1,6)],di:['長針加針','dc inc',3,26,34,2,1,fan(2,32,1,15)],di3:['長針 3 針加針','dc3 inc',3,38,34,3,1,fan(3,32,1,14)],
+dd:['長針減針','dc2tog',3,22,34,1,2,join(2,32,1,15)],dd3:['長針 3 併針','dc3tog',3,34,34,1,3,join(3,32,1,14)],
+cl:['長針 3 針玉針','dc3 cl',3,20,36,1,1,lens(3,34,1)],pop:['爆米花針','popcorn',3,24,38,1,1,[-2,-1,0,1,2].map(i=>`M0 17Q${i*8} -1 ${i*3} -13`+L(i*4.6-2.3,-2.6,i*4.6+2.3,.6)).join('')+E(0,-15,7.5,2.6)],
+shell:['貝殼針（5 長針）','shell',3,58,36,5,1,fan(5,32,1,12)],
+fp:['表引長針','FPdc',3,16,38,1,1,post(0,9,0,-18,1,6)+'M0 9C0 13 7 11 7 15C7 19 0 19 -3 17'],bp:['裡引長針','BPdc',3,16,38,1,1,post(0,9,0,-18,1,6)+'M0 9C0 13 -7 11 -7 15C-7 19 0 19 3 17'],
+t:['長長針','tr',4,14,42,1,1,post(0,20,0,-20,2,6)],ti:['長長針加針','tr inc',4,28,42,2,1,fan(2,40,2,16)],dt:['三捲長針','dtr',4,14,50,1,1,post(0,24,0,-24,3,6)],
+a1:['接線','join yarn',5,16,14,0,0,'M-7 -6L7 0L-7 6Z'],a2:['剪線','fasten off',5,16,14,0,0,'','M-7 -6L7 0L-7 6Z']};
+const cats=['起針與鎖針','短針','中長針','長針','長長針以上','標記'],SW=1.5;
+const baseOf={si:'sc',hi:'h',di:'d',ti:'t'},turnOf=s=>({1:'c1',2:'c2',3:'c3',4:s==='dt'?'c5':'c4'})[S[s]?.[2]]||'c1',tOf=(g,s)=>S[s]?.[2]>1&&S[s][2]<5&&g.tl?'c'+g.tl:turnOf(s);
+const glyph=(s,c)=>(S[s][7]?`<path d="${S[s][7]}" fill="none" stroke="${c}" stroke-width="${SW}" stroke-linecap="round" stroke-linejoin="round"/>`:'')+(S[s][8]?`<path d="${S[s][8]}" fill="${c}"/>`:'');
+/* ---------- 狀態 ---------- */
+const COL=['#464640','#667C99','#D9966B','#B4504A','#5E8461','#8A6A9C'];
+// 中長針以上的起立針：鎖數與算不算 1 針。新織圖沿用上次的設定
+const TL0={2:2,3:3,4:4},SK='shiuan-chart-turn';
+const tcOf=t=>({2:t?.[2]===true,3:t?.[3]!==false,4:t?.[4]!==false});
+const lastSet=()=>{let o={};try{o=JSON.parse(localStorage.getItem(SK))||{}}catch{}return{tc:tcOf(o.tc),tl:Object.fromEntries([2,3,4].map(k=>[k,Math.min(5,Math.max(1,(o.tl?.[k]|0)||TL0[k]))]))}};
+const turnSet=(g,s)=>{const c=S[s][2];g.turn=c>1&&c<5&&!doc.tc[c]?'free':'auto';if(c>1&&c<5)g.tl=c===4&&s==='dt'&&doc.tl[4]===4?5:doc.tl[c];else delete g.tl};
+// 沒有單獨改過的圈，跟著整張織圖的設定
+const turnFix=g=>{if(!g.own&&g.turn!=='none')turnSet(g,raw(g)[0])};
+const blank=()=>({v:5,...lastSet(),auto:true,dk:'',title:'',els:[],groups:[],guide:'round',kind:'round',ch:12,div:6,labels:true,bg:null});
+let doc=blank(),sel=new Set(),tool='sel',cur='sc',col=COL[0],kind='round',edit=null,view={x:0,y:0,k:1},hist=[],hi=-1,clip=[],snap=true,sym='0',orient=true,space=false,id=1,tm;
+let seq=[{s:'sc',q:1}];
+const nid=()=>'e'+(id++)+Math.random().toString(36).slice(2,6);
+const toast=t=>{$('toast').textContent=t;$('toast').hidden=false;clearTimeout(tm);tm=setTimeout(()=>$('toast').hidden=true,3200)};
+const num=(v,d,a=-1e5,b=1e5)=>{v=+v;return Number.isFinite(v)?Math.min(b,Math.max(a,v)):d};
+const clean=o=>{if(!o||!Array.isArray(o.els))throw 0;const n=blank(),hex=c=>/^#[0-9a-f]{6}$/i.test(c)?c:COL[0],str=(v,m)=>String(v??'').slice(0,m);
+ n.title=str(o.title,60);n.guide=o.guide==='none'?'none':'round';n.labels=o.labels!==false;
+ n.groups=(Array.isArray(o.groups)?o.groups:[]).map(g=>({id:str(g.id,30),kind:['row','oval','body'].includes(g.kind)?g.kind:'round',...(g.lk?{lk:1}:{}),...(g.wk?{wk:g.wk==='f'?'f':'r'}:{}),...(Array.isArray(g.reg)&&g.reg.length===5?{reg:g.reg.map(v=>num(v,0,0,999)|0)}:{}),...(Array.isArray(g.rin)&&g.rin.length===5?{rin:g.rin.map(v=>num(v,0,0,999)|0)}:{}),seq:(g.seq||[]).filter(a=>S[a.s]).map(a=>({s:a.s,q:num(a.q,1,1,500)})),...(g.tl?{tl:num(g.tl,2,1,5)|0}:{}),...(g.own?{own:1}:{}),rep:num(g.rep,1,1,200),turn:g.turn==='free'?'free':['auto','count'].includes(g.turn)?'auto':'none',man:!!g.man,r:num(g.r,30),start:num(g.start,0),dir:g.dir===1?1:-1,...(g.hand?{hand:1,n:num(g.n,0,0,400)|0,b:num(g.b,15),cwp:num(g.cwp,20,5,100),dR:g.dR===1?1:-1,st:(Array.isArray(g.st)?g.st:[]).filter(a=>S[a.s]).map(a=>({i:num(a.i,0,-999,999)|0,s:a.s,c:hex(a.c)}))}:{})})).filter(g=>g.seq.length);n.auto=o.auto!==false;n.dk=str(o.dk,60);
+ n.els=o.els.filter(e=>e&&(e.k==='tx'||S[e.s])).slice(0,20000).map(e=>({id:nid(),k:e.k==='tx'?'tx':'st',...(e.k==='tx'?{t:str(e.t,200)}:{s:e.s}),x:num(e.x,0),y:num(e.y,0),r:num(e.r,0),z:num(e.z,1,.1,10),m:e.m?1:0,c:hex(e.c),...(n.groups.some(g=>g.id===e.g)?{g:e.g}:{}),...(e.base?{base:1}:{}),...(e.nc?{nc:1}:{}),...(e.one||(e.k!=='tx'&&/^c[2-5]$/.test(e.s)&&!e.nc)?{one:1}:{})}));
+ n.kind=n.groups[0]?.kind||(['row','oval','body','pix'].includes(o.kind)?o.kind:'round');if(n.kind==='pix'){n.groups=[];n.px=cleanPx(o.px)}if(n.kind==='body'){n.link=str(o.link,30);n.bn=num(o.bn,0,0,500)|0}n.ch=num(o.ch,12,3,200)|0;if(o.v>=5)n.tc=tcOf(o.tc);if(o.v>=4){for(const k of[2,3,4])n.tl[k]=num(o.tl?.[k],TL0[k],1,5)|0}const lg=n.groups.filter(g=>g.kind==='round').pop();n.div=num(o.div,lg?lg.rep*lg.seq.reduce((t,a)=>t+a.q*Math.max(1,S[a.s][5]),0):12,3,200)|0;
+ withDoc(n,()=>{if(!(o.v>=2))upgrade();if(!(o.v>=3))adopt();if(!(o.v>=5))applyTurn();doc.groups.filter(g=>g.hand).forEach(show)});
+ if(o.bg&&/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(o.bg.src))n.bg={src:o.bg.src,w:num(o.bg.w,400,20,5000),a:num(o.bg.a,1,.05,20),o:num(o.bg.o,40,5,100)};return n};
+// 舊版織圖：起立針佔了一格，開啟時改成新的排法（手動改過針法的圈不動）
+const withDoc=(n,f)=>{const keep=doc;doc=n;try{return f()}finally{doc=keep}};
+// 把設定套到整張織圖裡用中長針以上開頭的圈
+const applyTurn=()=>{for(const k of['round','oval','row','body']){let ch=0;for(const g of same(k)){const s=raw(g)[0];if(g.own||g.turn==='none'||!(S[s][2]>1&&S[s][2]<5))continue;if(g.hand){turnSet(g,s);show(g);continue}if(isMod(g))continue;const l=list(g);turnSet(g,s);relay(g,l);ch=1}if(ch)reflow(k)}};
+const upgrade=()=>{for(const k of['round','row']){let ch=0;for(const g of same(k)){if(g.turn==='none')continue;const es=gEls(g),a=expand(g),ls=l=>l.filter(e=>!isT(e.s)).map(e=>e.s).sort().join(),b=[...a],i=b.findIndex(e=>e.s===g.seq[0].s);if(mode(g)==='free')b.splice(i,1);if(!es.length||(ls(es)!==ls(a)&&ls(es)!==ls(b)))continue;const c=es[0].c;doc.els=doc.els.filter(e=>e.g!==g.id);const l=same(k);if(!g.man)g.r=R(autoR(g,l[l.indexOf(g)-1]));doc.els.push(...build(g,c));ch=1}if(ch)reflow(k)}
+ // 手動放的短針起立針：移到同一圈下一針的旁邊
+ for(const c of doc.els.filter(e=>e.s==='c1'&&!e.g)){if(doc.kind!=='round')continue;const rr=Math.hypot(c.x,c.y),an=e=>Math.atan2(e.x,-e.y),st=doc.els.filter(e=>e!==c&&e.k==='st'&&!isT(e.s)&&e.s!=='sl'&&Math.abs(Math.hypot(e.x,e.y)-rr)<8).map(e=>({e,d:((an(c)-an(e))%(2*Math.PI)+2*Math.PI)%(2*Math.PI)})).sort((a,b)=>a.d-b.d)[0];if(rr<5||!st)continue;const q=an(st.e)+9.7/rr;c.x=R(Math.sin(q)*rr);c.y=R(-Math.cos(q)*rr);c.r=R((q*180/Math.PI+360)%360);c.z=.85}};
+const KEY='shiuan-chart-v1';
+/* ---------- 部件：一個作品可以有好幾張圖 ---------- */
+let parts=[],ai=0;
+const KN={round:'底',oval:'底',row:'織片',body:'袋身',pix:'配色圖'};
+const keepPart=()=>{if(parts[ai])parts[ai].d=doc};
+const book=()=>{keepPart();return{v:6,ai,parts:parts.map(p=>({id:p.id,name:p.name,d:p.d}))}};
+// 配色圖：c 是每一格的顏色代號，由最下面一圈的左邊開始，一排接一排
+const PC='0123456789abcdefghijklmnopqrstuvwxyz';
+// 預設：兩片縫合的紅包袋，16 針 × 40 段，約 7.5 × 16.5 公分（整張千元鈔）
+const flt=q=>q.k!=='r',UN=q=>flt(q)?'段':'圈';
+// 羊：14 針 × 18 段，由上往下；1 金 2 米白 3 炭黑
+const SHEEP='00000222200000 00022222222000 00222222222200 00222333322200 33223333332233 33323333332333 03023233232030 00223333332200 02223333332220 02222333322220 22222211222222 22222111122222 22222211222222 22222222222222 02222222222220 00222222222200 00033000033000 00033000033000'.split(' ').reverse();
+// 每個大小各自畫，縮放時眼睛和鈴鐺才不會糊掉
+const SHEEPS={8:'00222200 02222220 32333323 33233233 02333320 22211222 22211222 22222222 02222220 03300330'.split(' ').reverse(),10:'0002222000 0222222220 0223333220 3233333323 3232332323 0233333320 0223333220 2222112222 2222112222 2222222222 0222222220 0033003300 0033003300'.split(' ').reverse(),12:'000022220000 002222222200 022222222220 022233332220 332333333233 332323323233 002333333200 022233332220 222221122222 222211112222 222221122222 222222222222 022222222220 003300003300 003300003300'.split(' ').reverse(),16:'0000002222000000 0000222222220000 0002222222222000 0022222222222200 0022223333222200 3322233333322233 3332333333332333 3332333333332333 0302323333232030 0022333333332200 0022333333332200 0222233333322220 2222222112222222 2222221111222222 2222221111222222 2222222112222222 2222222222222222 0222222222222220 0022222222222200 0003330000333000 0003330000333000'.split(' ').reverse(),14:SHEEP};
+// 元寶：1 金 2 米白
+const INGOTS={16:'0000001111000000 0000111111110000 1001112111111001 1101121111111011 1110111111110111 1111000000001111 1111111111111111 0111111111111110 0112211111111110 0011111111111100 0001111111111000'.split(' ').reverse(),14:'00000111100000 00011111111000 10011211111001 11012111111011 11100000000111 11111111111111 01111111111110 01122111111110 00111111111100 00011111111000'.split(' ').reverse(),12:'000011110000 000111111000 100121111001 110111111011 111000000111 111111111111 011211111110 001111111100 000111111000'.split(' ').reverse(),10:'0001111000 1012111101 1101111011 1110000111 1111111111 0121111110 0011111100'.split(' ').reverse(),8:'00111100 10211101 11000011 11111111 01111110 00111100'.split(' ').reverse()};
+const ARTS={sheep:SHEEPS,ingot:INGOTS};
+const newPx=()=>({w:16,h:40,c:'0'.repeat(176)+SHEEP.map(r=>`0${r}0`).join('')+'0'.repeat(176),g:'0'.repeat(176)+SHEEP.map(r=>`0${r.replace(/[1-9]/g,'1')}0`).join('')+'0'.repeat(176),pal:[{c:'#B3262E',n:'紅'},{c:'#D9A441',n:'金'},{c:'#FDF3E1',n:'米白'},{c:'#464640',n:'炭黑'}],k:'s',rep:'front',N:32,link:'',off:0,gs:16/.75,gr:40/1.65});
+const cleanPx=o=>{const d=newPx();if(!o)return d;const w=num(o.w,16,2,200)|0,h=num(o.h,20,2,300)|0,pal=(Array.isArray(o.pal)?o.pal:[]).filter(p=>/^#[0-9a-f]{6}$/i.test(p?.c)).slice(0,36).map(p=>({c:p.c,n:String(p.n||'').slice(0,20)}));if(!pal.length)pal.push(...d.pal);const c=[...String(o.c||'').slice(0,w*h).padEnd(w*h,'0')].map(x=>{const i=PC.indexOf(x);return i>=0&&i<pal.length?x:'0'}).join('');return{w,h,c,g:typeof o.g==='string'&&o.g.length===w*h&&/^[0-9a-z]+$/.test(o.g)?o.g:'',t:Object.fromEntries(Object.entries(o.t&&typeof o.t==='object'?o.t:{}).filter(([k,v])=>/^[1-9a-z]$/.test(k)&&v&&typeof v.t==='string'&&['dot','sans','serif'].includes(v.f)).map(([k,v])=>[k,{t:v.t.slice(0,12),f:v.f,v:!!v.v,thr:num(v.thr,.5,.1,.95),h:num(v.h,15,1,300)|0,di:num(v.di,3,0,9)|0,r:num(v.r,0,0,3)|0}])),pal,k:['f','s'].includes(o.k)?o.k:'r',rep:o.rep==='tile'?'tile':'front',N:num(o.N,w*2,2,500)|0,link:String(o.link||'').slice(0,30),off:num(o.off,0,0,499)|0,gs:num(o.gs,20,3,80),gr:num(o.gr,22,3,80)}};
+const cleanBook=o=>{const l=Array.isArray(o?.parts)?o.parts.slice(0,30).map(p=>({id:String(p.id||nid()).slice(0,30),name:String(p.name||'').slice(0,20),d:clean(p.d)})):[{id:nid(),name:'',d:clean(o)}];if(!l.length)throw 0;l.forEach(p=>{if(!p.name)p.name=KN[p.d.kind]});return{parts:l,ai:Math.min(l.length-1,Math.max(0,o.ai|0))}};
+const useBook=b=>{stamp=null;pkm=false;parts=b.parts;ai=b.ai;doc=parts[ai].d;kind=doc.kind};
+const partPts=q=>q?withDoc(q.d,()=>{const g=full();return g&&!g.lk?pts(g):0}):0;
+// 袋身最下面那一列：底部最後一圈，只用來對位
+const setBase=(d,n)=>withDoc(d,()=>{const old=doc.groups.find(g=>g.lk);if(old){doc.els=doc.els.filter(e=>e.g!==old.id);doc.groups=doc.groups.filter(g=>g!==old)}doc.bn=n;if(!n)return;const g={id:nid(),kind:'body',lk:1,wk:'r',seq:[{s:'sc',q:n}],rep:1,turn:'none',man:true,r:0,start:0,dir:-1};doc.groups.unshift(g);doc.els.unshift(...build(g,'#A9B6C6').map(e=>({...e,base:1})))});
+const relink=()=>{keepPart();for(const q of parts)if(q.d.kind==='body'){const n=partPts(parts.find(x=>x.id===q.d.link));if(n&&n!==q.d.bn&&!q.d.groups.some(g=>!g.lk))setBase(q.d,n)}};
+const store=()=>{const b=book();try{localStorage.setItem(KEY,JSON.stringify(b))}catch{try{b.parts=b.parts.map(p=>({...p,d:{...p.d,bg:null}}));localStorage.setItem(KEY,JSON.stringify(b))}catch{}}};
+const snapS=()=>{keepPart();return{j:JSON.stringify({ai,parts:parts.map(p=>({...p,d:{...p.d,bg:null}}))}),bg:parts.map(p=>p.d.bg&&{...p.d.bg})}};
+const sync=()=>{const g=full(),k=g?g.id+':'+pts(g):'';if(doc.dk!==k){doc.dk=k;if(g)doc.div=Math.min(400,Math.max(1,pts(g)))}if(doc.kind==='oval'&&!g)doc.div=2*doc.ch+2};
+const commit=()=>{sync();relink();hist=hist.slice(0,hi+1);hist.push(snapS());if(hist.length>120)hist.shift();hi=hist.length-1;store();draw()};
+const go=d=>{if(d<0&&stamp){$('stN').onclick();return}if(!hist[hi+d])return;hi+=d;const b=JSON.parse(hist[hi].j);b.parts.forEach((p,i)=>p.d.bg=hist[hi].bg[i]&&{...hist[hi].bg[i]});useBook(b);sel=new Set([...sel].filter(i=>doc.els.some(e=>e.id===i)));if(edit&&!doc.groups.some(g=>g.id===edit))stopEdit();store();draw();drawTabs()};
+const picked=()=>doc.els.filter(e=>sel.has(e.id));
+/* ---------- 幾何 ---------- */
+const mc=document.createElement('canvas').getContext('2d'),FT='"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif';
+const wh=e=>{if(e.k==='st')return[S[e.s][3],S[e.s][4]];mc.font='500 14px '+FT;return[Math.max(10,mc.measureText(e.t).width),18]};
+const box=es=>{let a=1e9,b=1e9,c=-1e9,d=-1e9;for(const e of es){const[w,h]=wh(e),q=rad(e.r),C=Math.abs(Math.cos(q)),N=Math.abs(Math.sin(q)),X=(w*C+h*N)/2*e.z,Y=(w*N+h*C)/2*e.z;a=Math.min(a,e.x-X);b=Math.min(b,e.y-Y);c=Math.max(c,e.x+X);d=Math.max(d,e.y+Y)}return es.length?{x:a,y:b,w:c-a,h:d-b}:null};
+/* ---------- 圈與列 ---------- */
+const same=k=>doc.groups.filter(g=>g.kind===k);
+// 片織：第一列若全是鎖針就是起針，不算第 1 列；奇數列從右邊開始鉤
+const isBase=g=>!!g.lk||(g.kind==='row'&&g.seq.every(a=>a.s==='ch')),nth=g=>{const l=same(g.kind),i=l.findIndex(x=>x.id===g.id),k=i<0?l.length:i;return isBase(l[0]||g)?k:k+1};
+const name=g=>nth(g)?`第 ${nth(g)} ${g.kind!=='row'?'圈':'列'}`:g.lk?'接合處':'起針';
+// 每一列的方向：-1 由右往左。片織左右交替；袋身繞圈固定由右往左，往返則翻面
+const dirOf=g=>{if(g.kind!=='body')return nth(g)%2?-1:1;let d=-1,pf=false;const go=x=>{if(x.lk){d=-1;pf=false;return}d=x.wk==='f'&&pf?-d:-1;pf=x.wk==='f'};for(const x of same('body')){go(x);if(x.id===g.id)return d}go(g);return d};
+const gEls=g=>doc.els.filter(e=>e.g===g.id&&e.k==='st');
+const count=es=>{let n=0,ch=0,use=0;for(const e of es){if(e.nc)continue;if(e.s==='ch')ch++;else{n+=e.one?1:S[e.s][5];use+=e.one?1:S[e.s][6]}}return{n,ch,use}};
+// 起立針：短針類的 1 鎖不算針數；中長針以上預設取代第 1 針（算 1 針）
+const mode=g=>g.turn==='none'||isBase(g)?'none':!(S[g.seq[0].s][2]>1)?'free':g.turn==='free'?'free':'count',isT=s=>/^c\d$/.test(s);
+const expand=g=>{let a=[];for(let i=0;i<g.rep;i++)for(const q of g.seq)for(let j=0;j<q.q;j++)a.push({s:q.s,w:Math.max(1,S[q.s][5])});
+ const m=mode(g);if(m!=='none'&&a.length){const f=a[0].s,t=tOf(g,f);if(m==='count'){if(baseOf[f])a.splice(0,1,{s:t,w:1,one:1,pr:-1},{s:baseOf[f],w:1,pr:1});else a[0]={s:t,w:1,one:1}}else a.unshift({s:t,w:0,nc:1});if(g.kind!=='row')a.push({s:'sl',w:0,nc:1})}return a};
+// 以某個符號的方向為準，往旁邊 x、往下 y 的位置
+const by=(e,x,y)=>{const q=rad(e.r);return{x:R(e.x+x*Math.cos(q)-y*Math.sin(q)),y:R(e.y+x*Math.sin(q)+y*Math.cos(q))}};
+const joinAt=(c,dir)=>c.nc?{...by(c,-dir*2.2,-S[c.s][4]/2*c.z-2.2),r:c.r}:({...by(c,-dir*6.4,-S[c.s][4]/2*c.z+1.5),r:c.r}); // 引拔針：起立針頂端旁
+const rOut=(g,c)=>{const es=gEls(g);return g.r+Math.max(4,...(es.length?es.map(e=>S[e.s][4]*e.z/2):[0]))};
+/* 橢圓形：五段。0 右端（起點到上緣）、1 上直線、2 左端、3 下直線、4 右端（下緣回到起點） */
+const ovS=()=>doc.ch-2,firstReg=()=>[1,ovS(),3,ovS(),2],prevOf=g=>{const l=same(g.kind).filter(x=>!x.hand||x.id===g.id),i=l.findIndex(x=>x.id===g.id);return i<0?l[l.length-1]:l[i-1]},regIn=g=>prevOf(g)?.reg||firstReg();
+const regOf=(reg,p)=>{let k=0,c=reg[0];while(k<4&&p>=c-1e-6)c+=reg[++k];return k};
+const regOut=g=>{const rin=regIn(g),T=rin.reduce((a,b)=>a+b,0),a=expand(g),f=raw(g)[0],cs=a.map(e=>e.nc||e.pr===1?0:e.one?use(f):use(e.s)),U=cs.reduce((x,y)=>x+y,0)||1,o=[0,0,0,0,0];let t=0,last=0;a.forEach((e,i)=>{if(e.nc)return;if(e.pr!==1)last=regOf(rin,(t+cs[i]/2)*T/U);t+=cs[i];o[last]+=e.w});return o};
+const ovAt=(reg,p,r,dir,sh=0,tl=0)=>{const S0=ovS()*10,e=S0+3,k=regOf(reg,p),b=reg.slice(0,k).reduce((x,y)=>x+y,0),f=reg[k]?Math.min(1,(p-b)/reg[k]):0,E=reg[0]+reg[4],q0=E?reg[0]/E*180:0;let q,x,y;
+ if(k===0||k===4){q=k?180-(180-q0)*f:q0*(1-f);x=e+Math.sin(rad(q))*r;y=-Math.cos(rad(q))*r}else if(k===2){q=-180*f;x=-e+Math.sin(rad(q))*r;y=-Math.cos(rad(q))*r}else{q=k===1?0:180;x=(k===1?1:-1)*S0*(1-2*f);y=k===1?-r:r}
+ if(dir===1){y=-y;q=180-q}return{x:R(x+Math.cos(rad(q))*sh),y:R(y+Math.sin(rad(q))*sh),r:R(((q+tl)%360+360)%360)}};
+const ovMin=(reg,w)=>Math.max(reg[0]+reg[4],reg[2])*w/Math.PI;
+const ovPath=r=>{const e=ovS()*10+3;return`M${-e} ${R(-r)}H${e}A${R(r)} ${R(r)} 0 0 1 ${e} ${R(r)}H${-e}A${R(r)} ${R(r)} 0 0 1 ${-e} ${R(-r)}Z`};
+const autoR=(g,prev)=>{const a=expand(g),h=Math.max(...a.map(e=>S[e.s][4]));if(fl(g.kind))return prev?prev.r+Math.max(...gEls(prev).map(e=>S[e.s][4]/2),4)+5+h/2:0;
+ const W=a.reduce((n,e)=>n+e.w,0);let mw=0;if(g.kind==='oval'){for(const e of a)if(e.w)mw=Math.max(mw,(S[e.s][3]+3)/e.w);const m=mode(g),q=a.filter(e=>!e.nc),sw=m==='none'?0:(m==='free'&&!prev?25:20)/((q[0].w+q[q.length-1].w)/2);return Math.max((prev?rOut(prev):12)+4+h/2,ovMin(regOut(g),Math.max(Math.min(mw,18),sw)))}for(const e of a)mw=Math.max(mw,(S[e.s][3]+3)/e.w);return Math.max((prev?rOut(prev):11)+4+h/2,W*Math.max(Math.min(mw,18),mode(g)==='free'?(prev?20:25)/((a[1].w+a[a.length-2].w)/2):mode(g)==='count'?20/((a[0].w+a[a.length-2].w)/2):0)/(2*Math.PI))};
+const cwOf=a=>Math.max(20,...a.filter(e=>e.w).map(e=>(S[e.s][3]+3)/e.w));
+const build=(g,c)=>{const a=expand(g),W=a.reduce((n,e)=>n+e.w,0),dirR=dirOf(g),rd=g.kind==='round',cw=cwOf(a),maxH=Math.max(...a.map(e=>S[e.s][4])),out=[];let t=0;
+ if(g.kind==='oval')g.reg=regOut(g);
+ // p：第幾格；sh：再往旁邊移多少
+ const put=(e,p,sh=0,tl=0)=>{const z=e.nc&&e.s==='c1'?.85:1,off=(S[e.s][4]*z-maxH)/2;let o;if(g.kind==='oval')o=ovAt(g.reg,p,g.r+(e.s==='ch'?0:off),g.dir,sh,tl);else if(rd){const r=g.r+(e.s==='ch'?0:off),q=g.start+g.dir*p/W*360+sh/r*180/Math.PI;o={x:R(Math.sin(rad(q))*r),y:R(-Math.cos(rad(q))*r),r:R((((q+tl)%360)+360)%360)}}else o={x:R((p-W/2)*cw*dirR+g.start+sh),y:R(-g.r-(e.s==='ch'?0:off)),r:R((tl+360)%360)};
+  out.push({id:nid(),k:'st',s:e.s,...o,z,m:0,c,g:g.id,...(e.nc?{nc:1}:{}),...(e.one?{one:1}:{})})};
+ const D=!fl(g.kind)?g.dir:dirR;a.forEach((e,i)=>{if(e.s==='sl'&&e.nc){const c0=out[0];if(g.kind==='body'){put(e,W,D*3);Object.assign(out[out.length-1],{y:R(-g.r-maxH/2+1.5),r:0,z:.75});return}put(e,0);Object.assign(out[out.length-1],joinAt(c0,g.dir),{z:.68});return}
+  if(e.nc){const f=a[i+1];put(e,f.w/2,-D*(S[f.s][3]/2+2.2));return}
+  if(e.pr){put(e,t+(e.pr<0?1:0),e.pr*D*4.5,e.pr*D*11);t+=1;return}
+  put(e,t+e.w/2);t+=e.w});return out};
+// 橢圓形的一圈＝同一組彎弧針法：右端 1 次、左端 3 次、右端 2 次，中間夾直線段
+const flat=q=>q.flatMap(a=>Array(a.q).fill(a.s)),runs=l=>{const o=[];for(const s of l){const t=o[o.length-1];t&&t.s===s?t.q++:o.push({s,q:1})}return o};
+const plainOf=q=>{const p=q.find(a=>S[a.s][5]===1&&S[a.s][6]===1&&a.s!=='sl');return p?p.s:baseOf[q[0].s]||({1:'sc',2:'h',3:'d',4:'t'})[S[q[0].s][2]]||'sc'};
+const ovFull=(q,rin)=>{const g=flat(q),l=plainOf(q);return[...g,...Array(rin[1]).fill(l),...g,...g,...g,...Array(rin[3]).fill(l),...g,...g]};
+const ovParts=g=>{if(!g.rin&&!g.reg)return null;const rin=regIn(g),l=raw(g),o=[[],[],[],[],[]];let t=0;for(const s of l){const u=use(s);o[regOf(rin,t+u/2)].push(s);t+=u}const a=o[0].join(),st=new Set([...o[1],...o[3]]);if(!o[0].length||st.size>1||o[2].join()!==[a,a,a].join()||o[4].join()!==[a,a].join())return null;return{q:runs(o[0]),l:o[1][0],n:[o[1].length,o[3].length]}};
+const evenEnds=rin=>rin[2]===3*rin[0]&&rin[4]===2*rin[0];
+const seqTxt=g=>{if(g.kind==='oval'&&!g.hand){const p=g.grp?{q:g.grp,l:plainOf(g.grp),n:[g.rin[1]]}:ovParts(g);return p?`兩端各（${p.q.map(a=>`${S[a.s][0]} ${a.q}`).join('、')}）× 3，直線各 ${p.n[0]} 個${S[p.l]?.[0]||'針'}`:runs(raw(g)).map(a=>`${S[a.s][0]} ${a.q}`).join('、')}const p=g.seq.map(a=>`${S[a.s][0]} ${a.q}`).join('、');return g.rep>1?`（${p}）× ${g.rep}`:p};
+const cntTxt=c=>[c.n?c.n+' 針':'',c.ch?c.ch+' 鎖':''].filter(Boolean).join('＋')||'0 針';
+const form=()=>{const old=edit&&doc.groups.find(g=>g.id===edit),l=same(kind),prev=old?l[l.indexOf(old)-1]:l[l.length-1];
+ const g={id:old?old.id:nid(),kind,seq:seq.map(a=>({...a})),rep:num($('rep').value||1,1,1,200)|0||1,turn:$('turn').value,man:$('rad').value!=='',start:num($('start').value,0),dir:+$('dir').value,...(kind==='body'?{wk:$('wk').value}:{})};if(g.turn!=='none'){turnSet(g,g.seq[0].s);if(old?.own&&S[raw(old)[0]][2]===S[g.seq[0].s][2])Object.assign(g,{own:1,turn:old.turn,tl:old.tl})}
+ if(kind==='oval'){const rin=prev?.reg||firstReg();Object.assign(g,{grp:seq.map(a=>({...a})),rin},pack(ovFull(seq,rin)))}
+ g.r=g.man?num($('rad').value,30):R(autoR(g,prev));
+ // 外面還有手動放的針時，新的一圈接在它們外側
+ return{g,prev,old}};
+const read=()=>{if(kind==='pix')return;const ov=kind==='oval';const{g,prev,old}=form(),l=same(kind),u=kind!=='row'?'圈':'列',tot=expand(g).length;
+ const c=count(expand(g).map(e=>({...e}))),pc=prev&&count(gEls(prev));
+ // 起立針算 1 針且首針為加針時，兩個符號共用上一圈的同一針
+ if(mode(g)==='count'&&baseOf[g.seq[0].s])c.use--;
+ const sh=!(S[g.seq[0].s][2]>1),to=$('turn').options;to[1].text=`有，${tOf(g.turn==='none'?(turnSet({...g},g.seq[0].s),{tl:doc.tl[S[g.seq[0].s][2]]}):g,g.seq[0].s).slice(1)} 鎖（${sh||(g.own?g.turn==='free':!doc.tc[S[g.seq[0].s][2]])?'不算針數':'算第 1 針'}）`;
+ if(kind==='body')c.use=eat(raw(g));
+ let m='';if(pc)m=kind!=='body'&&(pc.ch&&!isBase(prev)||c.ch)?'<br>有鎖針，不自動比對上一'+u:c.use===pc.n+pc.ch?`<br>剛好用完${name(prev)}的 ${cntTxt(pc)}${kind==='body'&&c.ch?'（每個鎖針跳過 1 針）':''}`:`<br><span class="warn">會用掉 ${c.use} 針，但${name(prev)}有 ${cntTxt(pc)}</span>`;
+ $('genT').textContent=(old?'編輯':'自動排')+name(g);$('read').innerHTML=`<span class="big">${esc(seqTxt(g))} ＝ ${cntTxt(c)}</span>${ov&&!pc?(c.use===2*doc.ch+2?`<br>第 1 圈繞著 ${doc.ch} 個鎖針鉤，兩端的鎖針各鉤 3 針`:`<br><span class="warn">第 1 圈每份要剛好 1 針</span>`):m}`;
+ const P=need(),sg=ideas(P);if(ov){const e=evenEnds(g.rin);$('ovN').textContent=e?`只填一份彎弧。工具會自動做 6 份：左右兩端各 3 份，每份用掉 ${g.rin[0]} 針；直線段每側 ${g.rin[1]} 針不加不減。`:'上一圈兩端的針數不平均，沒辦法自動排，請改用手動放針。';if(!e)$('gen').disabled=true}$('ovN').hidden=!ov;$('repL').hidden=$('rep').hidden=ov;$('chF').hidden=!ov;if(document.activeElement!==$('chN'))$('chN').value=doc.ch;$('chN').disabled=doc.groups.length>0;$('sug').innerHTML=sg.length?'<span class="note" style="margin:0">這樣改就能剛好排滿，點一下套用：</span>'+sg.map((k,i)=>`<button data-k="${i}">${esc(seqTxt({...k,kind:ov?'x':kind}))} ${ov?`（每份），整圈 ${count(expand({...g,...pack(ovFull(k.seq,g.rin))})).n} 針`:`＝ ${makeOf(k.seq)*k.rep} 針`}</button>`).join(''):'';
+ qa('#sug button').forEach(b=>b.onclick=()=>{const k=sg[b.dataset.k];seq=k.seq.map(a=>({...a}));$('rep').value=k.rep;repAuto=true;drawSeq()});$('addSeq').textContent=`＋ 這${u}還有別的針法`;const sp=split();$('shift').hidden=!sp;if(sp){$('shift').textContent=sp.t;$('shift').onclick=()=>{seq=sp.seq.map(a=>({...a}));mvI=-1;drawSeq()}}$('gen').textContent=old?'更新這'+u:'加到織圖';$('gen').disabled=tot>1500;if(tot>1500)$('read').innerHTML='<span class="warn">一次最多 1500 個符號</span>';
+ $('cancel').hidden=!old;$('quick').hidden=!pc||(!!pc.ch&&!isBase(prev)&&kind!=='body');$('hole').hidden=kind!=='body';$('wk').hidden=$('wkL').hidden=kind!=='body';
+ qa('[data-q]').forEach(b=>{const d=+b.dataset.q;b.textContent=d?(kind==='row'?`左右各${d>0?'加':'減'} 1 針`:`${d>0?'加':'減'} 6 針`):'不加減';b.disabled=!pc||!quick(need(),d);if(kind==='body'&&d&&pc){const k=evenK(need(),d);b.textContent=k?`平均${d>0?'加':'減'} ${k} 針`:`平均${d>0?'加':'減'}針`}});if(kind==='body'&&pc)$('hole').disabled=need()%2>0;qa('[data-kind]').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.kind===kind);b.disabled=!!old});
+ $('kinds').hidden=kind==='body'||(doc.els.some(e=>e.k==='st'&&!e.base)&&!mixed());$('kindN').textContent=$('kinds').hidden?`這張是${{round:'圓形',oval:'橢圓形',row:'片織',body:'袋身'}[kind]}織圖`:'';$('radL').textContent=ov?'離中線距離':kind==='round'?'半徑':'高度';$('startL').hidden=$('start').hidden=ov;$('startL').textContent=kind==='round'?'起點角度':'水平位移';$('dirL').hidden=$('dir').hidden=fl(kind)};
+// 袋身：找一個能整除、最接近 6 的數字來平均加減
+const evenK=(p,d)=>{let b=0;for(let k=2;k<=12;k++)if(p%k===0&&p/k>=(d>0?1:2)&&(!b||Math.abs(k-6)<Math.abs(b-6)))b=k;return b};
+const quick=(p,d)=>{if(kind==='body'){if(!d)return p?{seq:[{s:'sc',q:p}],rep:1}:0;const k=evenK(p,d);if(!k)return 0;const m=p/k;return d>0?{seq:m>1?[{s:'sc',q:m-1},{s:'si',q:1}]:[{s:'si',q:1}],rep:k}:{seq:m>2?[{s:'sc',q:m-2},{s:'sd',q:1}]:[{s:'sd',q:1}],rep:k}}
+ if(kind==='oval'){const rin=need(),m=rin;if(!d)return{seq:[{s:'sc',q:m}],rep:1};if(d>0)return{seq:m>1?[{s:'sc',q:m-1},{s:'si',q:1}]:[{s:'si',q:1}],rep:1};return m<2?0:{seq:m>2?[{s:'sc',q:m-2},{s:'sd',q:1}]:[{s:'sd',q:1}],rep:1}}
+ if(kind==='row'){if(!d)return{seq:[{s:'sc',q:p}],rep:1};const e=d>0?'si':'sd',k=d>0?1:2;return p-2*k<1?0:{seq:[{s:e,q:1},{s:'sc',q:p-2*k},{s:e,q:1}],rep:1}}
+ if(!d)return p?{seq:[{s:'sc',q:p}],rep:1}:0;if(p%6)return 0;const k=p/6;if(d>0)return{seq:k>1?[{s:'sc',q:k-1},{s:'si',q:1}]:[{s:'si',q:1}],rep:6};if(k<2)return 0;return{seq:k>2?[{s:'sc',q:k-2},{s:'sd',q:1}]:[{s:'sd',q:1}],rep:6}};
+const opts=s=>cats.slice(0,5).map((c,i)=>`<optgroup label="${c}">`+Object.keys(S).filter(k=>S[k][2]===i&&!/^(mr|c\d)$/.test(k)).map(k=>`<option value="${k}"${k===s?' selected':''}>${S[k][0]}</option>`).join('')+'</optgroup>').join('');
+// 依上一圈的針數自動算重複次數；除不盡時找出能剛好排滿的改法
+let repAuto=true;
+const need=()=>{const{prev,g}=form();if(kind==='oval')return g.rin[0];if(!prev)return 0;const c=count(gEls(prev));return c.ch&&!isBase(prev)&&kind!=='body'?0:c.n+c.ch};
+// 袋身裡的鎖針會跳過 1 針
+const eat=l=>l.reduce((n,s)=>n+use(s),0);
+const useOf=q=>q.reduce((n,a)=>n+(kind==='body'?use(a.s):S[a.s][6])*a.q,0),makeOf=q=>q.reduce((n,a)=>n+S[a.s][5]*a.q,0);
+const autoRep=()=>{if(kind==='oval')return;const P=need(),u=useOf(seq);if(repAuto&&P&&u&&P%u===0&&P/u<=200)$('rep').value=P/u};
+const ideas=P=>{const u=useOf(seq),ov=kind==='oval';if(!P||!u||(kind!=='body'&&seq.some(a=>a.s==='ch')))return[];const now=ov?1:+$('rep').value||1;if(u*now===P)return[];if(P%u===0&&!ov)return[{seq,rep:P/u}];if(seq.length===1){const w=S[seq[0].s][6];return w&&P%w===0?[{seq:[{s:seq[0].s,q:P/w}],rep:1}]:[]}const o=[];
+ seq.forEach((a,i)=>{const w=S[a.s][6];if(!w)return;for(let q=1;q<=P;q++){if(q===a.q)continue;const v=u+(q-a.q)*w;if(v>0&&(ov?v===P:P%v===0)&&P/v<=200)o.push({seq:seq.map((b,j)=>j===i?{...b,q}:b),rep:P/v,i,q,d:Math.abs(q-a.q)+(S[a.s][5]===w?0:3)})}});
+ o.sort((a,b)=>a.d-b.d);const six=o.find(k=>Math.abs((makeOf(k.seq)-useOf(k.seq))*k.rep)===6&&k.rep===6),l=[...(six?[six]:[]),...o.filter(k=>k!==six)];return l.slice(0,3)};
+let mvI=-1,dragI=-1;
+const drawSeq=()=>{tip(null);$('seq').innerHTML=seq.map((a,i)=>(i?`<button class="ins" data-ins="${i}" aria-label="在這裡插入針法">＋</button>`:'')+`<div class="sq${i===dragI?' on':''}"><button class="grip" data-grip="${i}" data-ic="grip" data-tip="拖曳換順序"${seq.length<2?' disabled':''}></button><select id="seqS${i}" data-i="${i}" aria-label="針法">${opts(a.s)}</select><input id="seqQ${i}" data-i="${i}" type="number" min="1" max="500" value="${a.q}" aria-label="連續做幾次"><span>次</span><button data-rm="${i}" data-ic="del" data-tip="移除這一行"${seq.length<2?' disabled':''}></button></div>`+(i===mvI?`<div class="mv"><button data-mv="-1"${i?'':' disabled'}>上移</button><button data-mv="1"${i<seq.length-1?'':' disabled'}>下移</button></div>`:'')).join('');qa('#seq [data-ic]').forEach(b=>icon(b));read()};
+const moveSeq=(a,b)=>{if(b<0||b>=seq.length||a===b)return;seq.splice(b,0,seq.splice(a,1)[0])};
+// 新的一行：上一行是一般的針就給加針，上一行是加減針就給一般的針
+const nextOf=s=>{const inc=Object.keys(baseOf).find(k=>baseOf[k]===s);if(inc)return inc;if(baseOf[s])return baseOf[s];return{sp:'si',sc:'si',blo:'si'}[s]||({1:'sc',2:'h',3:'d',4:'t'})[S[s][2]]||'sc'};
+// 錯開加針：把同一組裡的加（減）針移到中間，再按一次移回最後
+const split=()=>{const c=seq.filter(a=>S[a.s][5]!==S[a.s][6]),o=seq.filter(a=>S[a.s][5]===S[a.s][6]&&a.s!=='ch');if(c.length!==1||o.length+1!==seq.length||!o.length||o.some(a=>a.s!==o[0].s))return null;const N=o.reduce((n,a)=>n+a.q,0),x=o[0].s,mid=S[seq[seq.length-1].s][5]===S[seq[seq.length-1].s][6],k=S[c[0].s][5]>S[c[0].s][6]?'加針':'減針',f=Math.floor(N/2);
+ return mid?{t:k+'移到最後',seq:[{s:x,q:N},c[0]]}:{t:'錯開'+k,seq:[...(f?[{s:x,q:f}]:[]),c[0],{s:x,q:N-f}]}};
+// 上一圈全是短針類時，自動帶入「加 6 針」當下一圈的起點
+const suggest=()=>{const l=same(kind),g=l[l.length-1],q=kind==='body'?g&&!g.hand&&quick(pts(g),0):!fl(kind)&&g&&g.seq.every(a=>/^(sc|si|sd)$/.test(a.s))&&quick(count(gEls(g)).n,6);if(q){seq=q.seq;$('rep').value=q.rep;drawSeq()}};
+const stopEdit=()=>{edit=null;repAuto=true;$('turn').value=doc.auto?'auto':'none';$('rad').value='';$('start').value=0;suggest();read()};
+/* ---------- 畫面 ---------- */
+const tf=e=>`translate(${e.x} ${e.y}) rotate(${e.r}) scale(${e.m?-e.z:e.z} ${e.z})`;
+const elSvg=e=>e.k==='tx'?`<text text-anchor="middle" y="5" font-size="14" font-weight="500" font-family='${FT}' fill="${e.c}">${esc(e.t)}</text>`:glyph(e.s,e.c);
+const labs=()=>{if(!doc.labels)return[];return doc.groups.map(g=>{const i=nth(g),es=gEls(g);if(!es.length||!i)return 0;const tc=!fl(g.kind)&&mode(g)!=='none'&&es.find(e=>isT(e.s));if(tc?.nc)return{t:i,f:6,...by(tc,-g.dir*(i>9?7.2:5.8),tc.s==='c1'?-1.6:S[tc.s][4]/2-3.5)};if(tc)return{t:i,f:6.5,...by(tc,-g.dir*(i>9?8:6.3),S[tc.s][4]/2*tc.z-2.4)};if(g.kind==='oval'){const q=ovAt(g.reg||g.rin,0,g.r,g.dir);return{t:i,x:q.x,y:q.y}}if(g.kind==='round')return{t:i,x:Math.sin(rad(g.start))*g.r,y:-Math.cos(rad(g.start))*g.r};const b=box(es),dd=g.hand?g.dR:dirOf(g);const f=Math.min(16,Math.max(10,b.w/65));return{f,t:dd<0?'←'+i:i+'→',x:dd<0?b.x+b.w+f*1.1+4:b.x-f*1.1-4,y:b.y+b.h/2}}).filter(Boolean)};
+const apply=()=>{if(doc.kind==='pix'){pxDraw();return}const r=$('svg').getBoundingClientRect();$('world').setAttribute('transform',`translate(${r.width/2-view.x*view.k} ${r.height/2-view.y*view.k}) scale(${view.k})`);$('pct').textContent=Math.round(view.k*100)+'%';over()};
+const drawEls=()=>{$('gEls').innerHTML=[...doc.els].sort((a,b)=>isT(a.s||'')-isT(b.s||'')).map(e=>{const[w,h]=wh(e);return`<g ${e.base?'pointer-events="none"':`data-id="${e.id}"`} transform="${tf(e)}"><rect x="${-w/2-2}" y="${-h/2-2}" width="${w+4}" height="${h+4}" fill="${sel.has(e.id)?'#D9966B33':'transparent'}"/>${elSvg(e)}</g>`}).join('')};
+/* ---------- 手動放的圈（列）：每一針都對到上一圈的某一針 ---------- */
+const hand=()=>doc.groups.find(g=>g.hand&&g.kind===doc.kind),full=()=>same(doc.kind).filter(g=>!g.hand).pop();
+const pts=g=>{const c=count(gEls(g));return c.n+c.ch},use=s=>Math.max(1,S[s][6]),isMark=s=>/^(mr|pic|a1|a2|c\d)$/.test(s);
+const deg=p=>Math.atan2(p.x,-p.y)*180/Math.PI,mod=(a,n)=>((a%n)+n)%n;
+const raw=g=>{let a=[];for(let i=0;i<g.rep;i++)for(const q of g.seq)for(let j=0;j<q.q;j++)a.push(q.s);return a};
+const isMod=g=>gEls(g).map(e=>e.s).sort().join()!==expand(g).map(e=>e.s).sort().join();
+// 一串針法 → （短針 1、加針 1）× 6
+const pack=l=>{const n=l.length;let p=1;for(;p<n;p++)if(n%p===0&&l.every((s,i)=>s===l[i%p]))break;if(p===1)return{seq:[{s:l[0],q:n}],rep:1};const seq=[];for(const s of l.slice(0,p)){const t=seq[seq.length-1];t&&t.s===s?t.q++:seq.push({s,q:1})}return{seq,rep:n/p}};
+// 圖上每個符號是這圈的第幾針（起立針與引拔針為 -1）
+const which=g=>{const pr=mode(g)==='count'&&baseOf[raw(g)[0]];let j=0;return gEls(g).map(e=>{if(e.nc)return-1;const t=j++;return pr?Math.max(0,t-1):t})};
+const list=g=>{const w=which(g),es=gEls(g);return raw(g).map((s,i)=>({s,c:es[w.indexOf(i)]?.c||COL[0]}))};
+const relay=(g,l)=>{Object.assign(g,pack(l.map(a=>a.s)));turnFix(g);doc.els=doc.els.filter(e=>e.g!==g.id);doc.els.push(...build(g,l[0].c));const w=which(g);gEls(g).forEach((e,i)=>e.c=l[Math.max(0,w[i])].c)};
+const at=(g,i,s,sh=0,tl=0,z=1)=>{const u=use(s),r=g.b+S[s][4]*z/2;if(g.kind==='oval')return ovAt(g.rin,i+u/2,r,g.dir,sh,tl);if(g.kind==='round'){const q=g.start+g.dir*(i+u/2)/g.n*360+sh/r*180/Math.PI;return{x:R(Math.sin(rad(q))*r),y:R(-Math.cos(rad(q))*r),r:R(mod(q+tl,360))}}
+ return{x:R((g.n?(i+u/2-g.n/2)*g.cwp:(i+(u-1)/2)*g.cwp)*g.dR+g.start+sh),y:R(-r),r:R(mod(tl,360))}};
+const lay=g=>{const o=[],D=!fl(g.kind)?g.dir:g.dR,m=mode(g),lo=g.n?0:Math.min(...g.st.map(a=>a.i));for(const a of g.st){const add=(s,x={},...k)=>o.push({id:nid(),k:'st',s,z:k[2]||1,m:0,c:a.c,g:g.id,si:a.i,...at({...g},a.i+(use(a.s)-use(s))/2,s,...k),...x});
+  if(a.i!==lo||m==='none'){add(a.s);continue}const t=tOf(g,a.s);if(m==='free'){add(t,{nc:1},-D*(S[a.s][3]/2+2.2),0,t==='c1'?.85:1);add(a.s)}else if(baseOf[a.s]){add(t,{one:1},-D*4.5,-D*11);add(baseOf[a.s],{},D*4.5,D*11)}else add(t,{one:1})}return o};
+const show=g=>{doc.els=doc.els.filter(e=>e.g!==g.id);if(!g.st.length){doc.groups=doc.groups.filter(x=>x!==g);return}g.st.sort((a,b)=>a.i-b.i);Object.assign(g,pack(g.st.map(a=>a.s)));turnFix(g);g.r=R(g.b+Math.max(...g.st.map(a=>S[a.s][4]))/2);doc.els.push(...lay(g))};
+const used2=g=>g.st.reduce((n,a)=>n+use(a.s),0);
+const start=(p,s)=>{const pr=full(),h=S[s][4],g={id:nid(),kind:doc.kind,seq:[{s,q:1}],rep:1,turn:doc.auto&&S[s][2]>0?'auto':'none',man:false,r:0,start:0,dir:pr?pr.dir:+$('dir').value,hand:1,n:0,b:0,cwp:20,dR:1,st:[]};if(g.turn!=='none')turnSet(g,s);
+ if(g.kind==='round'){g.n=doc.div;const u=Math.min(use(s),g.n),ph=pr?pr.start:0,j=Math.round((deg(p)-ph)*g.dir/360*g.n-u/2);g.start=R(mod(ph+g.dir*j/g.n*360,360));g.b=Math.max(pr?rOut(pr)+4:15,g.n*(g.turn!=='none'?(!pr&&(S[s][2]===1||!doc.tc[S[s][2]])?25:20):Math.min(S[s][3]+3,18))/(2*Math.PI)-h/2);return{g,i:0}}
+ if(g.kind==='oval'){g.rin=pr?.reg||firstReg();g.n=g.rin.reduce((a,b)=>a+b,0);g.b=Math.max(pr?rOut(pr)+4:16,ovMin(g.rin,g.turn!=='none'?(!pr&&(S[s][2]===1||!doc.tc[S[s][2]])?25:20):Math.min(S[s][3]+3,18))-h/2);return{g,i:spot(g,p,s)}}
+ if(g.kind==='body')g.wk=$('wk').value;g.dR=dirOf(g);g.b=pr?rOut(pr)+5:-h/2;if(pr){g.n=pts(pr);g.cwp=cwOf(expand(pr));g.start=pr.start;return{g,i:spot(g,p,s)}}g.start=Math.round(p.x/20)*20;return{g,i:0}};
+const spot=(g,p,s)=>{const u=use(s),bz=new Set(g.st.flatMap(a=>Array.from({length:use(a.s)},(_,j)=>a.i+j))),ok=i=>{if(g.n&&(i<0||i+u>g.n))return false;for(let j=0;j<u;j++)if(bz.has(i+j))return false;return true};
+ if(g.kind==='oval'){let b=null,m=1e9;for(let i=0;i<g.n;i++)if(ok(i)){const q=at(g,i,s),d=Math.hypot(q.x-p.x,q.y-p.y);if(d<m){m=d;b=i}}return b}
+ let i;if(g.kind==='round')i=Math.round(mod((deg(p)-g.start)*g.dir,360)/360*g.n-u/2);else if(g.n)i=Math.round((p.x-g.start)/g.cwp*g.dR+g.n/2-u/2);else i=Math.round((p.x-g.start)/g.cwp*g.dR);
+ for(let d=0;d<=(g.n||60);d++)for(const j of[i-d,i+d]){const v=g.kind==='round'?mod(j,g.n):j;if(ok(v))return v}return null};
+// 滑鼠在已放好的針上
+const over1=p=>{for(let i=doc.els.length-1;i>=0;i--){const e=doc.els[i];if(e.k!=='st'||!e.g||e.nc||e.base)continue;const q=rad(-e.r),x=p.x-e.x,y=p.y-e.y;if(Math.abs(x*Math.cos(q)-y*Math.sin(q))<=S[e.s][3]/2&&Math.abs(x*Math.sin(q)+y*Math.cos(q))<=S[e.s][4]/2+1)return e}};
+const mark=(p,s)=>{const o={id:nid(),k:'st',s,x:R(p.x),y:R(p.y),r:0,z:1,m:0,c:col,...(isT(s)?{nc:1}:{})};if(s==='mr')return Math.hypot(p.x,p.y)<40?{...o,x:0,y:0}:o;if(s==='a1'||s==='a2')return o;
+ const e=doc.els.filter(e=>e.k==='st'&&!e.nc&&!e.base&&!isMark(e.s)).map(e=>({e,d:Math.hypot(e.x-p.x,e.y-p.y)})).sort((a,b)=>a.d-b.d)[0];if(!e||e.d>45)return o;const D=doc.groups.find(g=>g.id===e.e.g),d=!D?-1:!fl(D.kind)?D.dir:dirOf(D),H=S[e.e.s][4]*e.e.z;
+ if(s==='pic')return{...o,...by(e.e,0,-H/2-S.pic[4]/2-1),r:e.e.r};const z=s==='c1'?.85:1;return{...o,z,...by(e.e,-d*(S[e.e.s][3]/2+2.2),(H-S[s][4]*z)/2),r:e.e.r}};
+// 放一針。dry：只回傳預覽
+const put=(p,s,dry)=>{if(isMark(s)){const m=mark(p,s);if(dry)return[m];doc.els=doc.els.filter(e=>!(e.k==='st'&&!e.g&&isMark(e.s)&&Math.hypot(e.x-m.x,e.y-m.y)<4));doc.els.push(m);return''}
+ const e=over1(p),eg=e&&doc.groups.find(g=>g.id===e.g);if(eg&&(eg.hand||!isMod(eg))){if(dry){const f=ft(e),h=S[s][4]/2,q=rad(e.r);return[{...e,s,c:col,x:f[0]+Math.sin(q)*h,y:f[1]-Math.cos(q)*h}]}
+  if(eg.hand){const a=eg.st.find(a=>a.i===e.si),l=eg.st.filter(x=>x!==a);if(l.some(b=>b.i>=a.i&&b.i<a.i+use(s))||(eg.n&&a.i+use(s)>eg.n))return'旁邊沒有空位可以放這個減針';a.s=s;a.c=col;show(eg)}else{const l=list(eg);l[which(eg)[gEls(eg).indexOf(e)]]={s,c:col};relay(eg,l);reflow(eg.kind)}return''}
+ let g=hand(),i;if(g){i=spot(g,p,s);if(i==null)return dry?[]:'這一圈剩下的位置不夠放這個針法'}else{({g,i}=start(p,s));if(i==null||(g.n&&use(s)>g.n))return dry?[]:'上一圈的針數不夠放這個針法';if(!dry)doc.groups.push(g)}
+ const a={i,s,c:col};if(dry){const h={...g,st:[a],seq:[{s,q:1}],rep:1};return lay(h)}g.st.push(a);if(g.n&&used2(g)>=g.n)return done(g);show(g);return''};
+const done=g=>{g.st.sort((a,b)=>a.i-b.i);const l=g.st;if(!l.length)return'';if(!g.n){const x=[l[0],l[l.length-1]].map(a=>at(g,a.i,a.s).x);g.start=R((x[0]+x[1])/2)}for(const k of['hand','st','n','b','cwp','dR','rin'])delete g[k];Object.assign(g,pack(l.map(a=>a.s)));turnFix(g);const a=same(g.kind);g.r=R(autoR(g,a[a.indexOf(g)-1]));relay(g,l);return`${name(g)}完成，共 ${cntTxt(count(gEls(g)))}`};
+const closeHand=()=>{const g=hand();return g?done(g):''};
+// 刪掉最外圈的某幾針時，把那一圈打開，空出來的位置可以再放
+const reopen=g=>{const l=list(g),m=Math.max(...raw(g).map(s=>S[s][4]));let i=0;const st=l.map(a=>{const o={i,...a};i+=use(a.s);return o});Object.assign(g,{hand:1,...(g.kind==='oval'?{rin:regIn(g)}:{}),n:i,b:R(g.r-m/2),cwp:20,dR:dirOf(g),st,man:false})};
+// 以前手動放、沒有歸到任何一圈的針：排得整齊的就收成一圈
+const adopt=()=>{const rd=doc.kind==='round',T={c2:'h',c3:'d',c4:'t',c5:'dt'},L=doc.els.filter(e=>e.k==='st'&&!e.g&&!/^(mr|pic|a1|a2)$/.test(e.s)&&!(e.s==='sl'&&e.nc)),cl=[];
+ for(const e of L){const d=rd?Math.hypot(e.x,e.y):-e.y,b=d-S[e.s][4]*e.z/2;if(rd&&d<8)continue;const f=cl.find(q=>Math.abs(q.b-b)<2.5);f?f.l.push(e):cl.push({b,l:[e]})}
+ cl.sort((a,b)=>a.b-b.b);cl.forEach((q,ci)=>{const c1=q.l.find(e=>e.s==='c1'),big=q.l.find(e=>T[e.s]),es=q.l.filter(e=>e.s!=='c1');if(!es.length||q.l.filter(e=>isT(e.s)).length>1)return;const dir=-1,sum=es.reduce((n,e)=>n+use(T[e.s]||e.s),0);let n=0,ix;
+  const ang=e=>mod(deg(e)*dir,360)/360;if(rd){for(let N=Math.max(3,sum);N<=120&&!n;N++){const v=es.map(e=>ang(e)*N-.5),w=v.map(Math.round);if(v.every((x,j)=>Math.abs(x-w[j])<.06)&&new Set(w.map(x=>mod(x,N))).size===w.length){n=N;ix=w.map(x=>mod(x,N))}}if(!n)return;const last=ci===cl.length-1&&!doc.groups.some(g=>g.kind==='round'&&g.r>q.b+20);if(sum<n&&(!last||es.some(e=>use(e.s)>1)))return;
+   const i0=big?ix[es.indexOf(big)]:c1?mod(Math.round(ang(c1)*n),n):0,g={id:nid(),kind:'round',seq:[{s:'sc',q:1}],rep:1,turn:c1||big||(sum<n&&same('round').pop()?.turn==='auto')?'auto':'none',man:false,r:0,start:R(mod(dir*i0/n*360,360)),dir,hand:1,n,b:R(q.b),cwp:20,dR:1,st:es.map((e,j)=>({i:mod(ix[j]-i0,n),s:T[e.s]||e.s,c:e.c}))};
+   doc.els=doc.els.filter(e=>!q.l.includes(e)&&!(e.s==='sl'&&e.nc&&!e.g&&Math.abs(Math.hypot(e.x,e.y)-q.b-9)<14));doc.groups.push(g);doc.groups.sort((a,b)=>(a.r||a.b+8)-(b.r||b.b+8));sum>=n?done(g):show(g)}
+  else{const x=es.map(e=>e.x).sort((a,b)=>a-b);if(x.some((v,j)=>j&&Math.abs(v-x[j-1]-20)>1))return;const g={id:nid(),kind:'row',seq:[{s:es[0].s,q:1}],rep:1,turn:c1||big?'auto':'none',man:false,r:R(q.b+9),start:R((x[0]+x[x.length-1])/2),dir:-1};doc.els=doc.els.filter(e=>!q.l.includes(e));doc.groups.push(g);doc.groups.sort((a,b)=>a.r-b.r);const D=nth(g)%2?-1:1;es.sort((a,b)=>(a.x-b.x)*D);const l=same('row');g.seq=pack(es.map(e=>T[e.s]||e.s)).seq;g.r=R(autoR(g,l[l.indexOf(g)-1]));relay(g,es.map(e=>({s:T[e.s]||e.s,c:e.c})))}})};
+const aim=p=>doc.kind==='oval'&&orient?(e=>{const x=Math.abs(p.x)<e?0:p.x-Math.sign(p.x)*e;return R((Math.atan2(x,-p.y)*180/Math.PI+360)%360)})(ovS()*10+3):doc.kind==='round'&&orient&&Math.hypot(p.x,p.y)>3?R((Math.atan2(p.x,-p.y)*180/Math.PI+360)%360):0;
+const guides=()=>{let ln='',b='';if(doc.guide!=='none'){const h=S[isMark(cur)?'sc':cur][4],rd=doc.kind==='round',line=r=>ln+=doc.kind==='oval'?ovPath(r):rd?E(0,0,R(r),R(r)):L(-400,-r,400,-r);for(const g of same(doc.kind))if(!g.hand)line(g.r);
+  const g=hand()||start({x:-.01,y:-9},isMark(cur)?'sc':cur).g,bz=new Set(g.st.flatMap(a=>Array.from({length:use(a.s)},(_,j)=>a.i+j)));line(g.b+h/2);
+  for(let i=g.n?0:-20;i<(g.n||21);i++)if(!bz.has(i)){const q=at({...g,b:g.b+h/2-S.sc[4]/2},i,'sc');b+=`M${q.x} ${q.y}h0`}}
+ $('gGuide').innerHTML=`<path d="${ln}" fill="none" stroke="#667C99" stroke-opacity=".22" vector-effect="non-scaling-stroke"/><path d="${b}" stroke="#667C99" stroke-opacity=".8" stroke-width="6" stroke-linecap="round" vector-effect="non-scaling-stroke"/>`+(sym==='m'?`<path d="M0 -900V900" stroke="#D9966B" stroke-dasharray="6 5" vector-effect="non-scaling-stroke"/>`:'')};
+const over=(mq)=>{const b=box(picked()),k=view.k;let h='';if(b){const x=b.x-5/k,y=b.y-5/k,w=b.w+10/k,g=b.h+10/k;h=`<rect x="${x}" y="${y}" width="${w}" height="${g}" fill="none" stroke="#D9966B" stroke-dasharray="4 3" vector-effect="non-scaling-stroke"/><path d="M${x+w/2} ${y}v${-20/k}" stroke="#D9966B" vector-effect="non-scaling-stroke"/><circle data-h="rot" cx="${x+w/2}" cy="${y-24/k}" r="${8/k}" fill="#fff" stroke="#D9966B" stroke-width="${2/k}" style="cursor:grab"><title>旋轉</title></circle><rect data-h="siz" x="${x+w-6/k}" y="${y+g-6/k}" width="${13/k}" height="${13/k}" fill="#fff" stroke="#D9966B" stroke-width="${2/k}" style="cursor:nwse-resize"><title>縮放</title></rect>`}
+ if(mq)h+=`<rect x="${mq.x}" y="${mq.y}" width="${mq.w}" height="${mq.h}" fill="#667C9922" stroke="#667C99" vector-effect="non-scaling-stroke"/>`;$('gOver').innerHTML=h};
+const phone=()=>matchMedia('(max-width:600px)').matches;
+const props=()=>{$('mSel').hidden=!sel.size;if(!sel.size&&document.body.dataset.sheet==='sel')sheet('');const cg=chG();$('own').hidden=!cg;if(cg){$('ownT').textContent=name(cg)+'起立針';$('ownC').value=mode(cg)==='count'?'1':'0';$('ownL').value=tOf(cg,raw(cg)[0]).slice(1);$('ownX').hidden=!cg.own}const p=picked(),o=p[0];$('selBox').hidden=!o;$('symSel').disabled=!o||sym==='0';if(o){$('selT').textContent=p.length>1?`已選取 ${p.length} 個`:o.k==='tx'?'文字':S[o.s][0]+'　'+S[o.s][1];$('txF').hidden=!(p.length===1&&o.k==='tx');if(document.activeElement!==$('txt'))$('txt').value=o.t||'';if(document.activeElement!==$('rot'))$('rot').value=Math.round(o.r);if(document.activeElement!==$('siz'))$('siz').value=Math.round(o.z*100)}};
+const drawCols=()=>{$('cols').innerHTML=COL.map(c=>`<button data-c="${c}" style="background:${c}" aria-label="顏色 ${c}" aria-pressed="${c===col}"></button>`).join('')+`<input type="color" id="colX" value="${col}" aria-label="自訂顏色">`};
+const drawGroups=()=>{$('groups').innerHTML=doc.groups.length?['round','oval','row','body'].flatMap(k=>same(k).map((g,i,l)=>{const u=k!=='row'?'圈':'列',c=count(gEls(g)),mod=!g.hand&&isMod(g),pv=l[i-1],pc=pv&&count(gEls(pv)),bad=pc&&!g.hand&&!mod&&(k==='body'?eat(raw(g)):!c.ch&&(!pc.ch||isBase(pv))?raw(g).reduce((n,s)=>n+S[s][6],0):pc.n+pc.ch)!==pc.n+pc.ch;if(g.lk)return`<li><div><b>接合處</b><b>${pts(g)} 針</b></div>${esc(linkName())}最後一圈，不列入圈數</li>`;const wk=k==='body'?`　${g.wk==='f'?'往返':'繞圈'}`:'';return`<li><div><b>${name(g)}${wk}</b><b>${cntTxt(c)}</b></div>${esc(seqTxt(g))}${mod?' <span class="warn">（已手動修改）</span>':''}${g.hand?'<br>還沒放滿':''}${bad?`<br><span class="warn">跟${name(pv)}的 ${cntTxt(pc)}對不上</span>`:''}<div class="row" style="justify-content:flex-start;margin-top:4px"><button data-g="sel" data-id="${g.id}" data-ic="sel" data-tip="選取這${u}"></button>${g.hand?'':`<button data-g="edit" data-id="${g.id}" data-ic="edit" data-tip="編輯這${u}"></button>`}<button data-g="del" data-id="${g.id}" data-ic="del" data-tip="刪除這${u}"></button></div></li>`})).join(''):'<li>還沒有圈數。用上方的「加到織圖」開始。</li>';const lo=doc.els.filter(e=>e.k==='st'&&!e.g&&!e.base),lc=cntTxt(count(lo));if(lc!=='0 針')$('groups').insertAdjacentHTML('beforeend',`<li><div><b>另外放的</b><b>${lc}</b></div>不列入圈數或列數</li>`);qa('#groups [data-ic]').forEach(b=>icon(b))};
+// 舊檔可能同時有兩種織法，仍可開啟編輯
+const mixed=()=>new Set(doc.groups.map(g=>g.kind)).size>1;
+// 橢圓形中間的起針鎖針
+const chains=()=>{doc.els=doc.els.filter(e=>!e.base);if(doc.kind==='oval')doc.els.unshift(...Array.from({length:doc.ch},(_,i)=>({id:nid(),k:'st',s:'ch',x:(i-(doc.ch-1)/2)*20,y:0,r:0,z:1,m:0,c:COL[1],base:1})))};
+// 依織圖種類，把用不到的功能收起來
+const linkName=()=>parts.find(x=>x.id===doc.link)?.name||'底部';
+const gate=()=>{const K=doc.kind;for(const o of $('sym').options)o.hidden=o.disabled=!(K==='round'||o.value==='0'||o.value==='m'||(K==='oval'&&o.value==='2'));if($('sym').selectedOptions[0]?.disabled)sym='0';$('sym').value=sym;
+ qa('#pal [data-s="mr"]').forEach(b=>b.hidden=K!=='round');if(K!=='round'&&cur==='mr'){cur='sc';if(tool==='put')setTool('sel')}
+ $('autoL').textContent=K==='row'?'每列自動加起立針':'每圈自動加起立針和引拔針';$('autoN').hidden=fl(K)};
+const drawTabs=()=>{$('tabs').innerHTML=parts.map((p,i)=>`<button role="tab" aria-selected="${i===ai}" data-t="${i}">${esc(p.name)}</button>`).join('')+'<button id="addPart" data-t="+">＋ 部件</button>'};
+const partBox=()=>{const p=parts[ai];if(!p)return;if(document.activeElement!==$('pName'))$('pName').value=p.name;$('pDel').disabled=parts.length<2;const b=doc.kind==='body';$('pLink').hidden=!b;if(b){const q=parts.find(x=>x.id===doc.link),n=partPts(q);$('pMsg').innerHTML=!q?'原本接的部件已經刪除，針數維持不變。':n===doc.bn?`接在「${esc(q.name)}」最後一圈的 ${n} 針上。`:`<span class="warn">「${esc(q.name)}」現在是 ${n} 針，但袋身是照 ${doc.bn} 針接的。</span>`;$('pFix').hidden=!q||!n||n===doc.bn;$('pFix').textContent=`改接 ${n} 針`}};
+const goPart=i=>{if(i===ai||!parts[i])return;settle();pick(false);keepPart();const t=doc.title;ai=i;doc=parts[i].d;doc.title=t;kind=doc.kind;edit=null;sel.clear();relink();doc=parts[ai].d;seq=[{s:'sc',q:kind==='oval'?1:6}];$('rep').value=1;mvI=-1;sync();stopEdit();drawSeq();store();draw();drawTabs();fit()};
+const addPart=(k,link)=>{keepPart();const o=doc;const d={...blank(),kind:k,title:o.title,auto:o.auto,tc:{...o.tc},tl:{...o.tl},ch:num($('pCh').value,12,3,200)|0,...(k==='body'?{link,bn:0}:{}),...(k==='pix'?{px:newPx()}:{})};if(k==='pix'&&parts[ai].d.kind==='body'){const N=partPts(parts[ai]);let w=14;for(let i=0;i<200;i++){const c=[14-i,14+i].find(v=>v>5&&N%v===0);if(c){w=c;break}}Object.assign(d.px,{k:'r',link:parts[ai].id,rep:'tile',w,h:14,g:'',c:'0'.repeat(w*14)})}let nm=KN[k],n=2;while(parts.some(p=>p.name===nm))nm=KN[k]+' '+n++;parts.push({id:nid(),name:nm,d});withDoc(d,chains);goPart(parts.length-1);commit();fit()};
+const draw=()=>{if(document.activeElement!==$('title'))$('title').value=doc.title;document.body.classList.toggle('pix',doc.kind==='pix');if(doc.kind==='pix'){partBox();$('undo').disabled=hi<1;$('redo').disabled=hi>=hist.length-1;pxPanel();pxDraw();return}gate();partBox();if(!edit)kind=doc.kind=doc.groups.length&&!mixed()?doc.groups[0].kind:doc.kind;$('guide').setAttribute('aria-pressed',doc.guide!=='none');icon($('guide'),fl(doc.kind)?'cells':'ring');$('divL').hidden=doc.kind!=='round';if(document.activeElement!==$('div'))$('div').value=hand()?.n||doc.div;$('labels').checked=doc.labels;$('orient').checked=orient;$('snap').setAttribute('aria-pressed',snap);
+ $('autoT').checked=doc.auto;for(const k of[2,3,4])$('tc'+k).value=doc.tc[k]?'1':'0';for(const k of[2,3,4])$('tl'+k).value=doc.tl[k];const hg=hand();$('chip').hidden=!hg;if(hg){const u=hg.kind!=='row'?'圈':'列',c=hg.st.length;$('chipT').textContent=nth(hg)?`${name(hg)}　${hg.n?`還有 ${hg.n-used2(hg)} 個位置`:`已放 ${c} 針`}`:`起針　已放 ${c} 鎖`;$('chipB').textContent=nth(hg)?'完成這'+u:'完成起針'}
+ $('undo').disabled=hi<1;$('redo').disabled=hi>=hist.length-1;$('bgDel').hidden=$('bgF').hidden=!doc.bg;
+ if(doc.bg){$('bgO').value=doc.bg.o;$('bgW').value=Math.round(doc.bg.w);const h=doc.bg.w*doc.bg.a;$('gBg').innerHTML=`<image href="${doc.bg.src}" x="${-doc.bg.w/2}" y="${-h/2}" width="${doc.bg.w}" height="${h}" opacity="${doc.bg.o/100}"/>`}else $('gBg').innerHTML='';
+ guides();drawEls();$('gLab').innerHTML=labs().map(l=>`<text x="${R(l.x)}" y="${R(l.y+(l.f||10)*.35)}" text-anchor="middle" font-size="${l.f||10}" font-weight="700" fill="#4C617D" font-family='${FT}' pointer-events="none">${l.t}</text>`).join('');
+ over();props();drawCols();drawGroups();read()};
+const setTool=t=>{tool=t;qa('[data-tool]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tool===t));qa('[data-s]').forEach(b=>b.setAttribute('aria-pressed',t==='put'&&(b.dataset.s===cur||(b.dataset.s==='c1'&&isT(cur)))));if(t!=='put')$('gGhost').innerHTML='';$('svg').style.cursor=t==='pan'?'grab':t==='sel'?'default':'crosshair'};
+const palette=()=>{const q=$('q').value.trim().toLowerCase();$('list').innerHTML=cats.map((c,i)=>{const k=Object.keys(S).filter(k=>S[k][2]===i&&!/^c[2-5]$/.test(k)&&(!q||(S[k][0]+S[k][1]).toLowerCase().includes(q)));return k.length?`<h3>${c}</h3><div class="syms">`+k.map(s=>{const m=Math.max(S[s][3],S[s][4],26)+4;return`<button data-s="${s}" title="${S[s][0]} ${S[s][1]}"><svg viewBox="${-m/2} ${-m/2} ${m} ${m}" aria-hidden="true">${glyph(s,'#464640')}</svg>${s==='c1'?'另加起立針':S[s][0]}<span style="color:#4C617D">${S[s][1]}</span></button>`}).join('')+'</div>'+(i===5&&isT(cur)&&tool==='put'?'<p class="note" style="margin-bottom:2px">每圈開頭會自動加。中途接線或只鉤一部分時才需要自己放，不算針數。</p><div class="row">'+[1,2,3,4,5].map(n=>`<button data-n="c${n}" aria-pressed="${cur==='c'+n}">${n} 鎖</button>`).join('')+'</div>':''):''}).join('')||'<p class="note">找不到這個針法。</p>';setTool(tool);gate()};
+// 顯示全部時，連下一圈的吸附點也要看得到
+const nextR=()=>{const g=hand()||start({x:-.01,y:-9},isMark(cur)?'sc':cur).g;return g.b+S[isMark(cur)?'sc':cur][4]};
+const wide=()=>{const b=bounds();if(doc.guide==='none'||(!doc.groups.length&&doc.kind!=='oval'))return b;const q=nextR();if(!fl(doc.kind)){const ex=doc.kind==='oval'?ovS()*10+3:0,x=Math.min(b.x,-q-ex),y=Math.min(b.y,-q);return{x,y,w:Math.max(b.x+b.w,q+ex)-x,h:Math.max(b.y+b.h,q)-y}}const y=Math.min(b.y,-q);return{...b,y,h:b.y+b.h-y}};
+const fit=()=>{if(doc.kind==='pix'){pxFit();return}const r=$('svg').getBoundingClientRect(),bt=qa('.bar')[0].offsetHeight+20,tp=20;if(!doc.els.length)view={x:0,y:0,k:1.2};else{const b=wide(),k=Math.max(.1,Math.min(4,(r.width-(r.width<600?84:140))/b.w,Math.max(60,r.height-bt-tp)/b.h));view={x:b.x+b.w/2,y:b.y+b.h/2+(bt-tp)/2/k,k}}apply()};
+const zoom=(f,cx,cy)=>{const r=$('svg').getBoundingClientRect(),dx=(cx??r.width/2)-r.width/2,dy=(cy??r.height/2)-r.height/2,k=Math.min(12,Math.max(.1,view.k*f));view.x+=dx/view.k-dx/k;view.y+=dy/view.k-dy/k;view.k=k;apply()};
+/* ---------- 對稱 ---------- */
+const copies=e=>{const o=[];if(sym==='m'){if(Math.abs(e.x)>2)o.push({...e,x:-e.x,r:-e.r,m:e.k==='tx'?0:e.m?0:1})}else if(+sym&&Math.hypot(e.x,e.y)>3)for(let i=1;i<+sym;i++){const a=i/+sym*360,q=rad(a);o.push({...e,x:R(e.x*Math.cos(q)-e.y*Math.sin(q)),y:R(e.x*Math.sin(q)+e.y*Math.cos(q)),r:R((e.r+a)%360)})}return o.map(c=>{const n={...c,id:nid()};delete n.g;return n})};
+/* ---------- 滑鼠與觸控 ---------- */
+const sv=$('svg'),pt=ev=>{const r=sv.getBoundingClientRect();return{x:view.x+(ev.clientX-r.left-r.width/2)/view.k,y:view.y+(ev.clientY-r.top-r.height/2)/view.k}};
+let act=null;const ptr=new Map();
+// 兩個符號的底部距離：同一個位置再放一次就是換針
+const ft=e=>{const h=e.s==='mr'?0:S[e.s][4]/2*e.z,q=rad(e.r);return[e.x-Math.sin(q)*h,e.y+Math.cos(q)*h]},foot=(a,b)=>{const p=ft(a),q=ft(b);return Math.hypot(p[0]-q[0],p[1]-q[1])};
+const loose=p=>({id:nid(),k:'st',s:cur,x:R(p.x),y:R(p.y),r:aim(p),z:1,m:0,c:col,...(isT(cur)?{nc:1}:{})});
+const magnet=ev=>snap&&!ev.altKey;
+// 對稱時，滑鼠位置也跟著複製
+const spots=p=>{const o=[p];if(sym==='m'){if(Math.abs(p.x)>2)o.push({x:-p.x,y:p.y})}else if(+sym&&Math.hypot(p.x,p.y)>3)for(let i=1;i<+sym;i++){const q=rad(i/+sym*360);o.push({x:p.x*Math.cos(q)-p.y*Math.sin(q),y:p.x*Math.sin(q)+p.y*Math.cos(q)})}return o};
+const badSym=()=>+sym&&!fl(doc.kind)&&!isMark(cur)&&(hand()?.n||doc.div)%+sym;
+const ghost=ev=>{const on=ev&&tool==='put'&&!space&&(ev.pointerType!=='touch'||act?.t==='add');if(!on){$('gGhost').innerHTML='';return}const p=pt(ev);let l;if(magnet(ev)){const ps=badSym()?[p]:spots(p);l=ps.flatMap((q,i)=>{const o=put(q,cur,true);return i&&!isMark(cur)&&!hand()?o.filter(e=>!e.nc).map(e=>e.one?{...e,s:cur}:e).slice(0,1):o})}else{const e=loose(p);l=[e,...copies(e)]}$('gGhost').innerHTML=l.map(e=>`<g transform="${tf(e)}">${elSvg(e)}</g>`).join('')};
+sv.addEventListener('pointerleave',()=>ghost());
+sv.addEventListener('pointerdown',ev=>{document.activeElement?.blur?.();ptr.set(ev.pointerId,ev);try{sv.setPointerCapture(ev.pointerId)}catch{}
+ if(ptr.size===2){if(act?.o)restore();$('gGhost').innerHTML='';const[a,b]=[...ptr.values()];act={t:'pinch',d:Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)};return}
+ if(ptr.size>2)return;const p=pt(ev);if(tool==='pan'||space||ev.button===1){ev.preventDefault();act={t:'pan',x:ev.clientX,y:ev.clientY,v:{...view}};return}if(ev.button)return;
+ const h=ev.target.dataset?.h;if(h){const b=box(picked());act={t:h,o:picked().map(e=>({...e})),c:{x:b.x+b.w/2,y:b.y+b.h/2},p};return}
+ if(tool==='put'||tool==='tx'){act={t:'add',p,x:ev.clientX,y:ev.clientY};ghost(ev);return}
+ const i=ev.target.closest?.('[data-id]')?.dataset.id;
+ if(i){if(ev.shiftKey)sel.has(i)?sel.delete(i):sel.add(i);else if(!sel.has(i))sel=new Set([i]);drawEls();over();props();act={t:'mv',p,o:picked().map(e=>({...e}))}}
+ else if(ev.pointerType==='touch'){sel.clear();drawEls();over();props();act={t:'pan',x:ev.clientX,y:ev.clientY,v:{...view}}}
+ else{const base=ev.shiftKey?new Set(sel):new Set();sel=new Set(base);drawEls();over();props();act={t:'mq',p,base}}});
+const restore=()=>{for(const o of act.o){const e=doc.els.find(e=>e.id===o.id);if(e)Object.assign(e,o)}drawEls();over()};
+sv.addEventListener('pointermove',ev=>{if(!ptr.has(ev.pointerId)){ghost(ev);return}if(act?.t==='add')ghost(ev);ptr.set(ev.pointerId,ev);if(!act)return;
+ if(act.t==='pinch'){if(ptr.size<2)return;const[a,b]=[...ptr.values()],d=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY),r=sv.getBoundingClientRect(),mx=(a.clientX+b.clientX)/2,my=(a.clientY+b.clientY)/2;if(act.mx){view.x-=(mx-act.mx)/view.k;view.y-=(my-act.my)/view.k}act.mx=mx;act.my=my;zoom(d/act.d,mx-r.left,my-r.top);act.d=d;return}
+ if(act.t==='pan'){view.x=act.v.x-(ev.clientX-act.x)/view.k;view.y=act.v.y-(ev.clientY-act.y)/view.k;apply();return}
+ const p=pt(ev);if(act.t==='mq'){const m={x:Math.min(p.x,act.p.x),y:Math.min(p.y,act.p.y),w:Math.abs(p.x-act.p.x),h:Math.abs(p.y-act.p.y)};sel=new Set(act.base);for(const e of doc.els)if(!e.base&&e.x>m.x&&e.x<m.x+m.w&&e.y>m.y&&e.y<m.y+m.h)sel.add(e.id);drawEls();over(m);props();return}
+ if(!act.o)return;let dx=p.x-act.p.x,dy=p.y-act.p.y;if(!act.go&&Math.hypot(dx,dy)*view.k<3)return;act.go=1;const by=new Map(doc.els.map(e=>[e.id,e]));
+ if(act.t==='mv'){const f=act.o[0];if(!f)return;for(const o of act.o){const e=by.get(o.id);e.x=R(o.x+dx);e.y=R(o.y+dy)}}
+ if(act.t==='rot'){let a=(Math.atan2(p.y-act.c.y,p.x-act.c.x)-Math.atan2(act.p.y-act.c.y,act.p.x-act.c.x))*180/Math.PI;if(ev.shiftKey)a=Math.round(a/15)*15;turn(act.o,a,act.c,by)}
+ if(act.t==='siz'){const f=Math.max(.1,Math.hypot(p.x-act.c.x,p.y-act.c.y)/Math.hypot(act.p.x-act.c.x,act.p.y-act.c.y));for(const o of act.o){const e=by.get(o.id);e.z=Math.min(10,Math.max(.1,R(o.z*f)));e.x=R(act.c.x+(o.x-act.c.x)*f);e.y=R(act.c.y+(o.y-act.c.y)*f)}}
+ drawEls();over();props()});
+const turn=(os,a,c,by)=>{const q=rad(a);for(const o of os){const e=by.get(o.id),x=o.x-c.x,y=o.y-c.y;e.x=R(c.x+x*Math.cos(q)-y*Math.sin(q));e.y=R(c.y+x*Math.sin(q)+y*Math.cos(q));e.r=R(((o.r+a)%360+360)%360)}};
+const place=ev=>{const p=pt(ev);let m='';if(magnet(ev)){if(badSym())m=`這一圈有 ${hand()?.n||doc.div} 個位置，不能平均分成 ${sym} 等分，所以只放 1 針`;for(const q of badSym()?[p]:spots(p))m=put(q,cur)||m}else{const e=loose(p);doc.els.push(e,...copies(e))}sel.clear();commit();if(m){toast(m);if(!hand()&&magnet(ev)){const r=sv.getBoundingClientRect(),q=nextR(),y=(-q-view.y)*view.k+r.height/2,x=(q+(doc.kind==='oval'?ovS()*10+3:0)-view.x)*view.k+r.width/2;if(y<4||(!fl(doc.kind)&&(x>r.width-4||(q-view.y)*view.k+r.height/2>r.height-qa('.bar')[0].offsetHeight-12)))fit()}}ghost(ev)};
+const up=ev=>{ptr.delete(ev.pointerId);const a=act;if(a?.t==='pinch'){if(!ptr.size)act=null;return}act=null;if(!a)return;
+ if(a.t==='add'&&ev.type==='pointerup'){const p=pt(ev);if(tool==='tx'){const e={id:nid(),k:'tx',t:'文字',x:R(p.x),y:R(p.y),r:0,z:1,m:0,c:col};doc.els.push(e);sel=new Set([e.id]);setTool('sel');commit();$('txt').focus();$('txt').select()}else place(ev)}
+ else if(a.go&&a.t==='mv'&&a.o.length===1&&a.o[0].g&&doc.groups.find(g=>g.id===a.o[0].g)?.hand&&!a.o[0].nc){const o=a.o[0],g=hand(),t=g.st.find(x=>x.i===o.si),i0=t.i;t.i=9999;const v=spot(g,pt(ev),t.s);t.i=v??i0;show(g);sel=new Set(doc.els.filter(e=>e.g===g.id&&e.si===t.i&&!e.nc).map(e=>e.id));commit()}
+ else if(a.go)commit();else if(a.t==='mq')over()};
+sv.addEventListener('pointerup',up);sv.addEventListener('pointercancel',up);
+sv.addEventListener('dblclick',ev=>{const e=doc.els.find(e=>e.id===ev.target.closest?.('[data-id]')?.dataset.id);if(!e||tool!=='sel')return;if(e.k==='tx'){$('txt').focus();$('txt').select()}else if(e.g){sel=new Set(doc.els.filter(x=>x.g===e.g).map(x=>x.id));drawEls();over();props()}});
+sv.addEventListener('wheel',ev=>{ev.preventDefault();const r=sv.getBoundingClientRect();if(ev.shiftKey){view.x+=(ev.deltaY||ev.deltaX)/view.k;apply()}else zoom(Math.exp(-ev.deltaY*(ev.ctrlKey?.01:.0015)),ev.clientX-r.left,ev.clientY-r.top)},{passive:false});
+/* ---------- 編輯動作 ---------- */
+const paste=(es,d=12)=>{if(!es.length)return;const n=es.map(e=>{const o={...e,id:nid(),x:e.x+d,y:e.y+d};delete o.g;return o});doc.els.push(...n);sel=new Set(n.map(e=>e.id));commit()};
+const drop=()=>{if(!sel.size)return;for(const g of[...doc.groups]){const es=gEls(g),cut=es.filter(e=>sel.has(e.id));if(!cut.length||cut.length===es.length)continue;
+  if(cut.every(e=>e.nc)){if(g.hand||!isMod(g)){g.turn='none';if(g.hand)show(g);else{relay(g,list(g));reflow(g.kind)}}continue}
+  if(!g.hand&&g===full()&&!hand()&&!isMod(g)){const w=which(g),k=new Set(es.map((e,i)=>sel.has(e.id)?w[i]:-1));reopen(g);g.st=g.st.filter((_,i)=>!k.has(i));show(g)}else if(g.hand){const k=new Set(cut.filter(e=>!e.nc).map(e=>e.si));g.st=g.st.filter(a=>!k.has(a.i));show(g)}}
+ doc.els=doc.els.filter(e=>!sel.has(e.id));doc.groups=doc.groups.filter(g=>doc.els.some(e=>e.g===g.id));if(edit&&!doc.groups.some(g=>g.id===edit))stopEdit();sel.clear();commit()};
+const spin=a=>{const p=picked(),b=box(p);if(b){turn(p.map(e=>({...e})),a,{x:b.x+b.w/2,y:b.y+b.h/2},new Map(p.map(e=>[e.id,e])));commit()}};
+addEventListener('keydown',ev=>{if($('dlg').open||$('dlgN').open||$('dlgP').open||$('dlgW').open)return;const c=ev.ctrlKey||ev.metaKey,k=ev.key.toLowerCase();if(c&&k==='s'){settle();ev.preventDefault();saveFile();return}
+ if(doc.kind==='pix'&&!(ev.isComposing||/^(INPUT|SELECT|TEXTAREA)$/.test(ev.target.tagName))){if(c&&(k==='z'||k==='y')){ev.preventDefault();go(k==='y'||ev.shiftKey?1:-1)}else if(!c){const t={b:'pen',e:'era',g:'fill',i:'pick'}[k];if(k==='r'&&stamp)stTurn();else if((k==='delete'||k==='backspace')&&stamp){ev.preventDefault();stDel()}else if(t){settle();pick(false);pxTool(t)}else if(k==='m')$('xMir').click();else if(k===' '&&ev.target.tagName!=='BUTTON'){space=true;ev.preventDefault()}}return}
+ if(ev.isComposing||/^(INPUT|SELECT|TEXTAREA)$/.test(ev.target.tagName)&&!/checkbox|range|color/.test(ev.target.type)){if(k==='enter')ev.target.blur();return}
+ if(c){const f={z:()=>go(ev.shiftKey?1:-1),y:()=>go(1),c:()=>{clip=picked().map(e=>({...e}));if(clip.length)toast(`已複製 ${clip.length} 個`)},v:()=>paste(clip),d:()=>paste(picked()),a:()=>{sel=new Set(doc.els.filter(e=>!e.base).map(e=>e.id));draw()}}[k];if(f){ev.preventDefault();f()}return}
+ if(k==='alt'&&tool==='put'){ev.preventDefault();return}
+ if(k===' '&&ev.target.tagName!=='BUTTON'){space=true;ev.preventDefault();return}
+ const ar={arrowleft:[-1,0],arrowright:[1,0],arrowup:[0,-1],arrowdown:[0,1]}[k];if(ar&&sel.size){ev.preventDefault();const s=ev.shiftKey?10:1;picked().forEach(e=>{e.x=R(e.x+ar[0]*s);e.y=R(e.y+ar[1]*s)});commit();return}
+ ({enter:()=>{if(hand())$('chipB').click()},v:()=>setTool('sel'),t:()=>setTool('tx'),h:()=>setTool('pan'),escape:()=>{sel.clear();setTool('sel');draw()},delete:drop,backspace:drop,'[':()=>spin(-15),']':()=>spin(15)})[k]?.()});
+addEventListener('keyup',ev=>{if(ev.key===' ')space=false});addEventListener('blur',()=>space=false);
+$('pal').onclick=ev=>{const s=ev.target.closest('[data-n]')?.dataset.n||ev.target.closest('[data-s]')?.dataset.s;if(s){const w=isT(cur)||isT(s);cur=s;sel.clear();setTool('put');if(w)palette();guides();drawEls();over();props()}};$('q').oninput=palette;
+// 從左邊把符號拖到畫布：放開才算放下，放完回到原本的工具
+let dropped=false;
+$('pal').addEventListener('click',ev=>{if(dropped){dropped=false;ev.stopPropagation();ev.preventDefault()}},true);
+$('pal').addEventListener('pointerdown',ev=>{dropped=false;const b=ev.target.closest('[data-s],[data-n]');if(!b||ev.button||ev.pointerType==='touch')return;const s=b.dataset.n||(b.dataset.s==='c1'&&isT(cur)?cur:b.dataset.s),x0=ev.clientX,y0=ev.clientY,was={cur,tool};let on=false;
+ const inside=e=>{const r=sv.getBoundingClientRect();return e.clientX>r.left&&e.clientX<r.right&&e.clientY>r.top&&e.clientY<r.bottom},fly=$('fly'),
+ mv=e=>{if(!on){if(Math.hypot(e.clientX-x0,e.clientY-y0)<6)return;on=true;sel.clear();cur=s;setTool('put');guides();drawEls();over();props();const m=Math.max(S[s][3],S[s][4],26)+4;fly.setAttribute('viewBox',`${-m/2} ${-m/2} ${m} ${m}`);fly.innerHTML=glyph(s,col);document.body.style.cursor='grabbing'}
+  const c=inside(e);fly.toggleAttribute('hidden',c);fly.style.left=e.clientX+'px';fly.style.top=e.clientY+'px';ghost(c?e:null)},
+ stop=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',end);removeEventListener('pointercancel',no);removeEventListener('keydown',esc,true);if(!on)return;fly.setAttribute('hidden','');document.body.style.cursor='';cur=was.cur;setTool(was.tool);ghost();guides()},
+ end=e=>{if(on){dropped=true;setTimeout(()=>dropped=false,0);if(inside(e))place(e)}stop()},no=()=>stop(),esc=e=>{if(e.key==='Escape'){e.stopPropagation();stop()}};
+ addEventListener('pointermove',mv);addEventListener('pointerup',end);addEventListener('pointercancel',no);addEventListener('keydown',esc,true)});
+qa('[data-tool]').forEach(b=>b.onclick=()=>setTool(b.dataset.tool));
+$('undo').onclick=()=>go(-1);$('redo').onclick=()=>go(1);$('zi').onclick=()=>zoom(1.25);$('zo').onclick=()=>zoom(.8);$('fit').onclick=fit;
+$('title').onchange=()=>{doc.title=$('title').value;keepPart();parts.forEach(p=>p.d.title=doc.title);commit()};$('guide').onclick=()=>{doc.guide=doc.guide==='none'?'round':'none';commit()};$('div').onchange=()=>{if(hand())toast('這一圈已經放了針，請先放滿、按完成，或刪掉再改');else doc.div=num($('div').value,6,1,400)|0;$('div').blur();commit()};
+$('autoT').onchange=()=>{doc.auto=$('autoT').checked;$('turn').value=doc.auto?'auto':'none';const g=hand();if(g){g.turn=doc.auto&&S[g.st[0].s][2]>0?'auto':'none';if(g.turn!=='none')turnSet(g,g.st[0].s);show(g)}commit()};
+const saveSet=()=>{try{localStorage.setItem(SK,JSON.stringify({tc:doc.tc,tl:doc.tl}))}catch{}applyTurn();commit()};
+for(const k of[2,3,4])$('tc'+k).onchange=()=>{doc.tc={...doc.tc,[k]:$('tc'+k).value==='1'};saveSet()};
+// 點圖上的起立針，只改那一圈
+const chG=()=>{const p=picked();if(p.length!==1||!isT(p[0].s)||!p[0].g)return null;const g=doc.groups.find(g=>g.id===p[0].g);return g&&S[raw(g)[0]]?.[2]>1?g:null};
+const ownSet=f=>{const g=chG();if(!g)return;if(!g.hand&&isMod(g)){toast('這一圈手動改過，請先重排再改起立針');draw();return}const l=g.hand?null:list(g);f(g);if(g.hand)show(g);else{const a=same(g.kind).filter(x=>!x.hand);g.r=g.man?g.r:R(autoR(g,a[a.indexOf(g)-1]));relay(g,l);reflow(g.kind)}const c=gEls(g).find(e=>isT(e.s));sel=new Set(c?[c.id]:[]);commit()};
+$('ownC').onchange=()=>ownSet(g=>{g.own=1;g.turn=$('ownC').value==='1'?'auto':'free'});$('ownL').onchange=()=>ownSet(g=>{g.own=1;g.tl=+$('ownL').value});$('ownX').onclick=()=>ownSet(g=>{delete g.own;turnFix(g)});
+for(const k of[2,3,4])$('tl'+k).onchange=()=>{doc.tl={...doc.tl,[k]:+$('tl'+k).value};saveSet()};
+$('chipB').onclick=()=>{const m=closeHand();commit();toast(m)};$('labels').onchange=()=>{doc.labels=$('labels').checked;commit()};
+$('orient').onchange=()=>orient=$('orient').checked;$('snap').onclick=()=>{snap=!snap;$('snap').setAttribute('aria-pressed',snap)};$('sym').onchange=()=>{sym=$('sym').value;const n=+sym;if(n&&!full()&&!hand()&&doc.div%n){doc.div=Math.ceil(doc.div/n)*n;commit()}else draw()};
+$('symSel').onclick=()=>{const n=picked().flatMap(copies);doc.els.push(...n);n.forEach(e=>sel.add(e.id));commit()};
+$('dup').onclick=()=>paste(picked());$('del').onclick=drop;$('flip').onclick=()=>{const p=picked(),b=box(p),c=b.x+b.w/2;p.forEach(e=>{e.x=R(2*c-e.x);e.r=R((360-e.r)%360);if(e.k==='st')e.m=e.m?0:1});commit()};
+$('txt').onchange=()=>{const e=picked()[0];if(e?.k==='tx'){if($('txt').value.trim())e.t=$('txt').value;else return drop();commit()}};
+$('rot').onchange=()=>{const v=num($('rot').value,0);picked().forEach(e=>e.r=((v%360)+360)%360);commit()};$('siz').onchange=()=>{const v=num($('siz').value,100,20,500)/100;picked().forEach(e=>e.z=v);commit()};
+const setCol=c=>{col=c;if(sel.size){picked().forEach(e=>e.c=c);commit()}else drawCols()};$('cols').onclick=ev=>{const c=ev.target.dataset.c;if(c)setCol(c)};$('cols').onchange=ev=>setCol(ev.target.value);
+/* 產生器 */
+qa('[data-kind]').forEach(b=>b.onclick=()=>{kind=doc.kind=b.dataset.kind;doc.els=doc.els.filter(e=>e.s!=='mr'||kind==='round');chains();seq=[{s:'sc',q:kind==='oval'?1:6}];$('rep').value=1;drawSeq();$('rad').value='';commit();fit()});
+$('chN').onchange=()=>{if(hand()){toast('已經放了針，請先刪掉再改起針鎖數');draw();return}doc.ch=num($('chN').value,12,3,200)|0;chains();$('chN').blur();commit();fit()};
+qa('[data-q]').forEach(b=>b.onclick=()=>{const{prev}=form(),pc=count(gEls(prev)),q=quick(need(),+b.dataset.q);if(q){seq=q.seq;$('rep').value=q.rep;repAuto=true;drawSeq()}});
+$('seq').addEventListener('input',ev=>{const i=ev.target.dataset.i;if(i==null)return;if(ev.target.tagName==='SELECT')seq[i].s=ev.target.value;else seq[i].q=num(ev.target.value,1,1,500)|0||1;autoRep();read()});
+$('rep').addEventListener('input',()=>{repAuto=$('rep').value===''});
+$('seq').onclick=ev=>{const d=ev.target.dataset;if(d.rm!=null){seq.splice(d.rm,1);mvI=-1;autoRep();drawSeq()}
+ if(d.ins!=null){seq.splice(d.ins,0,{s:nextOf(seq[d.ins-1].s),q:1});mvI=-1;autoRep();drawSeq()}
+ if(d.grip!=null){mvI=mvI===+d.grip?-1:+d.grip;drawSeq()}
+ if(d.mv!=null){moveSeq(mvI,mvI+ +d.mv);mvI+=+d.mv;drawSeq()}};
+$('seq').addEventListener('pointerdown',ev=>{if(ev.target.dataset.grip==null||ev.target.disabled)return;let i=+ev.target.dataset.grip,y0=ev.clientY,on=false;
+ const mv=e=>{if(!on&&Math.abs(e.clientY-y0)<6)return;if(!on){on=true;mvI=-1;dragI=i;drawSeq()}const rs=qa('#seq .sq').map(q=>q.getBoundingClientRect());let t=rs.findIndex(q=>e.clientY<q.bottom+4);if(t<0)t=rs.length-1;if(t!==i){moveSeq(i,t);dragI=i=t;drawSeq()}},
+ end=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',end);removeEventListener('pointercancel',end);if(on){dragI=-1;drawSeq()}};
+ addEventListener('pointermove',mv);addEventListener('pointerup',end);addEventListener('pointercancel',end)});
+$('addSeq').onclick=()=>{seq.push({s:nextOf(seq[seq.length-1].s),q:1});mvI=-1;autoRep();drawSeq()};
+['rep','turn','rad','start','dir'].forEach(i=>$(i).oninput=read);$('cancel').onclick=stopEdit;$('wk').onchange=read;
+$('hole').onclick=()=>{const p=need();seq=[{s:'d',q:1},{s:'ch',q:1}];$('rep').value=p/2;repAuto=true;drawSeq()};
+$('gen').onclick=()=>{closeHand();const{g,old}=form();delete g.grp;delete g.rin;doc.kind=g.kind;const c=old?gEls(old)[0]?.c||col:col,first=!doc.els.length;if(old){const i=doc.groups.indexOf(old);doc.groups[i]=g;doc.els=doc.els.filter(e=>e.g!==g.id);doc.els.push(...build(g,c));reflow(g.kind)}else{const n=build(g,c);doc.groups.push(g);doc.els.push(...n);if(first&&kind==='round')doc.els.push({id:nid(),k:'st',s:'mr',x:0,y:0,r:0,z:1,m:0,c})}
+ sel.clear();if(old)stopEdit();else suggest();commit();const b=box(doc.els),r=sv.getBoundingClientRect();if(b&&(b.w*view.k>r.width-40||b.h*view.k>r.height-130||first))fit()};
+// 更新或刪除一圈後，外圈（自動半徑、沒手動改過）跟著重排
+const reflow=k=>{const l=same(k);if(k==='oval'){l.forEach((g,i)=>{if(g.hand){g.rin=regIn(g);return}if(isMod(g))return;const c=list(g);if(!g.man)g.r=R(autoR(g,l[i-1]));relay(g,c)});return}l.forEach((g,i)=>{const es=gEls(g);if(g.man||es.length!==expand(g).length)return;const nr=R(autoR(g,l[i-1]));if(Math.abs(nr-g.r)<.05)return;const o=g.r;g.r=nr;if(fl(k))es.forEach(e=>e.y=R(e.y-(nr-o)));else es.forEach(e=>{const d=Math.hypot(e.x,e.y)||1,f=(d+nr-o)/d;e.x=R(e.x*f);e.y=R(e.y*f)})})};
+$('groups').onclick=ev=>{const a=ev.target.dataset.g,g=doc.groups.find(g=>g.id===ev.target.dataset.id);if(!g)return;if(a==='sel'){sel=new Set(gEls(g).map(e=>e.id));setTool('sel');draw()}
+ if(a==='del'){if(edit===g.id)stopEdit();const k=g.kind;doc.groups=doc.groups.filter(x=>x!==g);doc.els=doc.els.filter(e=>e.g!==g.id);sel.clear();reflow(k);commit()}
+ if(a==='edit'){if(g.hand)return;const op=g.kind==='oval'?ovParts(g):1;if(!op){toast('這一圈是自由排的，請直接在圖上換針或刪除');return}edit=g.id;kind=doc.kind=g.kind;seq=(op.q||g.seq).map(x=>({...x}));$('rep').value=op.q?1:g.rep;$('turn').value=g.turn==='none'?'none':'auto';$('rad').value=g.man?g.r:'';$('start').value=g.start;$('dir').value=g.dir;if(g.wk)$('wk').value=g.wk;drawSeq();if(phone())sheet('gen');else $('genT').scrollIntoView({block:'start'})}};
+const partTxt=()=>doc.kind==='pix'?pxTxt(PX()):[...(doc.kind==='oval'?[`起針：${doc.ch} 鎖`]:[]),...['round','oval','row','body'].flatMap(k=>same(k).filter(g=>!g.lk).map(g=>`${name(g)}${k==='body'?`（${g.wk==='f'?'往返':'繞圈'}）`:''}：${seqTxt(g)}，共 ${cntTxt(count(gEls(g)))}`))];
+$('copyTxt').onclick=async()=>{keepPart();const t=[doc.title,...parts.flatMap(p=>[...(parts.length>1?['',`【${p.name}】`]:[]),...withDoc(p.d,()=>{const k0=kind;kind=doc.kind;try{return partTxt()}finally{kind=k0}})])].filter((l,i)=>i||l).join('\n');try{await navigator.clipboard.writeText(t);toast('已複製文字織圖')}catch{toast('瀏覽器不允許複製，請再按一次')}};
+/* 底圖 */
+$('bgAdd').onclick=()=>$('fileBg').click();$('bgDel').onclick=()=>{doc.bg=null;commit()};$('bgO').onchange=()=>{doc.bg.o=+$('bgO').value;commit()};$('bgO').oninput=()=>$('gBg').firstChild?.setAttribute('opacity',$('bgO').value/100);$('bgW').onchange=()=>{doc.bg.w=num($('bgW').value,400,20,5000);commit()};
+$('fileBg').onchange=async ev=>{const f=ev.target.files[0];ev.target.value='';if(!f)return;const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{const s=Math.min(1,1400/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*s;c.height=im.height*s;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);doc.bg={src:c.toDataURL('image/jpeg',.85),w:400,a:im.height/im.width,o:40};URL.revokeObjectURL(u);commit()};im.onerror=()=>toast('這張圖打不開，請改用 JPG 或 PNG');im.src=u};
+/* ---------- 檔案 ---------- */
+const nm=()=>(doc.title||'未命名織圖').replace(/[\\/:*?"<>|]/g,'')||'織圖';
+const save=async(filename,data)=>{if(window.claude?.use){const d=await claude.use('downloads');if(!d){toast('這裡不能下載，請在 claude.ai 開啟這個頁面');return}try{await d.save({filename,data});toast('已匯出 '+filename)}catch{toast('沒有下載檔案')}}else{const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9000);toast('已匯出 '+filename)}};
+const saveFile=()=>{if(document.activeElement===$('title'))$('title').blur();save(nm()+'.json',new Blob([JSON.stringify(book())],{type:'application/json'}))};
+// 手機版：下方功能列一次開一個面板，畫布跟著縮小並重新置中
+const sheet=n=>{if(n)document.body.dataset.sheet=n;else delete document.body.dataset.sheet;qa('[data-sh]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sh===(n==='sel'?'-':n)));$('side').scrollTop=0;if(phone())requestAnimationFrame(fit)};
+qa('[data-sh]').forEach(b=>{const n={'':'edit',gen:'wand',list:'list',set:'gear'}[b.dataset.sh];b.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${IC[n]}"/></svg>${b.textContent}`;b.onclick=()=>sheet(document.body.dataset.sheet===b.dataset.sh?'':b.dataset.sh)});
+qa('[data-m]').forEach(b=>b.onclick=()=>{const m=b.dataset.m;if(m==='more')sheet('sel');else if(m==='x'){sel.clear();draw()}else $(m).click()});
+$('more').onclick=ev=>{ev.stopPropagation();$('more').setAttribute('aria-expanded',$('files').classList.toggle('open'))};addEventListener('click',()=>{$('files').classList.remove('open');$('more').setAttribute('aria-expanded',false)});
+$('tabs').onclick=ev=>{const t=ev.target.dataset.t;if(t==null)return;if(t!=='+')return goPart(+t);keepPart();const l=parts.filter(p=>partPts(p)>0);$('pFrom').innerHTML=l.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}（${partPts(p)} 針）</option>`).join('');if(l.includes(parts[ai]))$('pFrom').value=parts[ai].id;const no=!l.length;$('pBody').disabled=no;$('pFromF').hidden=no;$('pNo').hidden=!no;$('dlgP').showModal()};
+$('pBody').onclick=()=>{$('dlgP').close();addPart('body',$('pFrom').value)};qa('[data-part]').forEach(b=>b.onclick=()=>{$('dlgP').close();addPart(b.dataset.part)});$('dlgPX').onclick=()=>$('dlgP').close();
+$('pName').onchange=()=>{parts[ai].name=$('pName').value.trim().slice(0,20)||KN[doc.kind];$('pName').blur();commit();drawTabs()};
+$('pDel').onclick=()=>{if(parts.length<2)return;const nm=parts[ai].name,i=ai;parts.splice(i,1);ai=Math.max(0,i-1);doc=parts[ai].d;kind=doc.kind;edit=null;sel.clear();stopEdit();commit();drawTabs();fit();toast(`已刪除「${nm}」。按復原可以找回`)};
+$('pFix').onclick=()=>{setBase(doc,partPts(parts.find(x=>x.id===doc.link)));reflow('body');stopEdit();commit();fit()};
+$('save').onclick=saveFile;$('open').onclick=()=>$('fileOpen').click();
+$('new').onclick=()=>$('dlgN').showModal();$('dlgNX').onclick=()=>$('dlgN').close();
+qa('[data-new]').forEach(b=>b.onclick=()=>{$('dlgN').close();settle();pick(false);doc=blank();kind=doc.kind=b.dataset.new;if(kind==='pix')doc.px=newPx();parts=[{id:nid(),name:KN[kind],d:doc}];ai=0;doc.ch=num($('newCh').value,12,3,200)|0;chains();if(doc.kind!=='round')sym='0';sel.clear();stopEdit();seq=[{s:'sc',q:kind==='oval'?1:6}];$('rep').value=1;commit();drawTabs();drawSeq();fit();toast('已開新檔。按復原可以找回剛才的織圖')});
+$('fileOpen').onchange=async ev=>{const f=ev.target.files[0];ev.target.value='';if(!f)return;try{useBook(cleanBook(JSON.parse(await f.text())));sel.clear();stopEdit();commit();drawTabs();fit();toast('已開啟 '+f.name)}catch{toast('這不是織圖檔，請選擇用「存檔」存下的 .json')}};
+/* ---------- 匯出 ---------- */
+const paintG=(x,s,c)=>{x.strokeStyle=x.fillStyle=c;x.lineWidth=SW;x.lineCap=x.lineJoin='round';if(S[s][7])x.stroke(new Path2D(S[s][7]));if(S[s][8])x.fill(new Path2D(S[s][8]))};
+const bounds=()=>{const b=box(doc.els)||{x:-50,y:-50,w:100,h:100},l=labs();let x0=b.x,y0=b.y,x1=b.x+b.w,y1=b.y+b.h;for(const p of l){const q=Math.max(8,(p.f||0)*1.2);x0=Math.min(x0,p.x-q);x1=Math.max(x1,p.x+q);y0=Math.min(y0,p.y-8);y1=Math.max(y1,p.y+8)}return{x:x0,y:y0,w:x1-x0,h:y1-y0}};
+const paint=(x,b,X,Y,W,H,max=99)=>{const k=Math.min(W/b.w,H/b.h,max);x.save();x.translate(X+W/2,Y+H/2);x.scale(k,k);x.translate(-b.x-b.w/2,-b.y-b.h/2);x.textAlign='center';for(const e of doc.els){x.save();x.translate(e.x,e.y);x.rotate(rad(e.r));x.scale(e.m?-e.z:e.z,e.z);if(e.k==='tx'){x.font='500 14px '+FT;x.fillStyle=e.c;x.fillText(e.t,0,5)}else paintG(x,e.s,e.c);x.restore()}x.fillStyle='#4C617D';for(const l of labs()){x.font=`700 ${l.f||10}px `+FT;x.fillText(l.t,l.x,l.y+(l.f||10)*.35)}x.restore()};
+const used=()=>Object.keys(S).filter(s=>doc.els.some(e=>e.s===s));
+const page=async(W,H,bg,o)=>{const u=Math.min(W,H||W)/1080,c=document.createElement('canvas'),b=bounds(),us=o.leg?used():[],ti=o.title&&[doc.title,o.part].filter(Boolean).join('　'),m=o.m*u,cols=Math.max(1,Math.min(3,Math.floor((W-2*m)/(270*u)))),lh=54*u,LH=us.length?Math.ceil(us.length/cols)*lh+30*u:0,TH=ti?120*u:0;
+ if(!H)H=Math.round((W-2*m)*b.h/b.w+2*m+LH+TH);c.width=W;c.height=H;const x=c.getContext('2d');if(bg){x.fillStyle=bg;x.fillRect(0,0,W,H)}
+ try{await Promise.all([document.fonts.load(`700 ${64*u}px "Noto Serif TC"`,doc.title||'織'),document.fonts.load('500 14px "Noto Sans TC"',doc.els.map(e=>e.t||'').join('')+us.map(s=>S[s][0]).join('')+'0123456789')])}catch{}
+ if(ti){let f=64*u;x.fillStyle='#464640';x.textAlign='center';do{x.font=`700 ${f}px "Noto Serif TC",serif`;f*=.94}while(x.measureText(ti).width>W-2*m&&f>24*u);x.fillText(ti,W/2,m+58*u)}
+ paint(x,b,m,m+TH,W-2*m,H-2*m-TH-LH);
+ us.forEach((s,i)=>{const cw=(W-2*m)/cols,X=m+(i%cols)*cw,Y=H-m-LH+30*u+Math.floor(i/cols)*lh+lh/2;x.save();x.translate(X+24*u,Y);const k=Math.min(1.7,44/Math.max(S[s][3],S[s][4]))*u;x.scale(k,k);paintG(x,s,'#464640');x.restore();x.textAlign='left';x.font=`500 ${24*u}px `+FT;x.fillStyle='#464640';let t=S[s][0],w=x.measureText(t).width;x.fillText(t,X+58*u,Y+9*u);x.fillStyle='#4C617D';x.font=`500 ${20*u}px `+FT;if(58*u+w+10*u+x.measureText(S[s][1]).width<cw)x.fillText(S[s][1],X+58*u+w+10*u,Y+9*u)});return c};
+const blob=(c,t,q)=>new Promise(r=>c.toBlob(r,t,q));
+const pdf=async cs=>{const en=s=>new TextEncoder().encode(s),out=[],off=[];let n=0;const w=a=>{if(typeof a==='string')a=en(a);out.push(a);n+=a.length},ob=(i,s)=>{off[i]=n;w(`${i} 0 obj\n${s}`)},N=cs.length;
+ w('%PDF-1.4\n');ob(1,'<</Type/Catalog/Pages 2 0 R>>\nendobj\n');ob(2,`<</Type/Pages/Kids[${cs.map((_,i)=>`${3+i*3} 0 R`).join(' ')}]/Count ${N}>>\nendobj\n`);
+ for(let i=0;i<N;i++){const c=cs[i],k=3+i*3,[pw,ph]=c.width>c.height?[842,595]:[595,842],s=`q ${pw} 0 0 ${ph} 0 0 cm /I Do Q`,j=new Uint8Array(await(await blob(c,'image/jpeg',.95)).arrayBuffer());ob(k,`<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${pw} ${ph}]/Resources<</XObject<</I ${k+2} 0 R>>>>/Contents ${k+1} 0 R>>\nendobj\n`);ob(k+1,`<</Length ${s.length}>>\nstream\n${s}\nendstream\nendobj\n`);
+  ob(k+2,`<</Type/XObject/Subtype/Image/Width ${c.width}/Height ${c.height}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${j.length}>>\nstream\n`);w(j);w('\nendstream\nendobj\n')}
+ const x=n,T=3+N*3;w(`xref\n0 ${T}\n0000000000 65535 f \n`+Array.from({length:T-1},(_,i)=>String(off[i+1]).padStart(10,'0')+' 00000 n \n').join('')+`trailer<</Size ${T}/Root 1 0 R>>\nstartxref\n${x}\n%%EOF`);return new Blob(out,{type:'application/pdf'})};
+const svgOut=()=>{const b=bounds(),p=12;return`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${R(b.x-p)} ${R(b.y-p)} ${R(b.w+2*p)} ${R(b.h+2*p)}" width="${R(b.w+2*p)}" height="${R(b.h+2*p)}">`+doc.els.map(e=>`<g transform="${tf(e)}">${elSvg(e)}</g>`).join('')+labs().map(l=>`<text x="${R(l.x)}" y="${R(l.y+(l.f||10)*.35)}" text-anchor="middle" font-size="${l.f||10}" font-weight="700" fill="#4C617D" font-family='${FT}'>${l.t}</text>`).join('')+'</svg>'};
+$('export').onclick=()=>{if(doc.kind!=='pix'&&!doc.els.some(e=>!e.base))return toast('畫布是空的，先加一些針');$('oNote').hidden=parts.length<2;$('dlg').showModal()};$('dlgX').onclick=()=>$('dlg').close();
+qa('[data-x]').forEach(b=>b.onclick=async()=>{const k=b.dataset.x,o={title:$('oTitle').checked,leg:$('oLeg').checked,m:60,part:parts.length>1?parts[ai].name:''};let f,d;
+ const X=doc.kind==='pix';if(k==='svg'){d=new Blob([X?pxSvg():svgOut()],{type:'image/svg+xml'});f='.svg'}
+ if(k==='png'&&X){d=await blob(await pxPage(2400,2400,$('oTr').checked?'':'#ffffff',o),'image/png');f='.png'}
+ if(k==='png'&&!X){const w=bounds();let W=Math.round(Math.min(4000,Math.max(1600,w.w*4)));if(w.h/w.w>2)W=Math.max(600,Math.round(W*2*w.w/w.h));d=await blob(await page(W,0,$('oTr').checked?'':'#ffffff',o),'image/png');f='.png'}
+ if(k==='ig'){const c=await(X?pxPage:page)(1080,1350,'#FDF8F2',{...o,m:X?72:96}),x=c.getContext('2d');x.setTransform(1,0,0,1,0,0);x.fillStyle='#667C99';x.textAlign='center';x.textBaseline='alphabetic';x.font='500 24px "Noto Sans TC",sans-serif';x.fillText('@shiuan_made',540,1322);d=await blob(c,'image/png');f='-IG.png'}
+ if(k==='pdf'){keepPart();const cs=[],keep=doc;try{for(const p of parts)if(p.d.kind==='pix'){doc=p.d;const op={...o,m:70,part:parts.length>1?p.name:''};cs.push(await pxPage(2482,1754,'#ffffff',op),...pxTextPages(1754,2482,op))}else if(p.d.els.some(e=>!e.base)){doc=p.d;{const b=bounds(),ls=b.w/b.h>1.7;cs.push(await page(ls?2482:1754,ls?1754:2482,'#ffffff',{...o,m:70,part:parts.length>1?p.name:''}))}}}finally{doc=keep}d=await pdf(cs);f='.pdf'}
+ $('dlg').close();save(nm()+(parts.length>1&&k!=='pdf'?'-'+parts[ai].name.replace(/[\\/:*?"<>|]/g,''):'')+f,d)});
+
+/* ---------- 配色圖：一格一針 ---------- */
+let pxV={x:0,y:0,k:16},pt4='pen',yc=1,mir=false,pvw='front',pxA=null;const pxP=new Map();
+const PX=()=>doc.px,ro=()=>PX().gs/PX().gr; // 格子高寬比：一圈的高 ÷ 一針的寬
+const pxN=(q=PX())=>{if(flt(q))return q.w;const l=q.link&&parts.find(p=>p.id===q.link),n=l?partPts(l):0;return n||Math.max(q.N,q.rep==='front'?q.w:2)};
+// 從右邊（起針處）數來第 i 針、第 r 圈的顏色
+const pxAt=(i,r,q=PX(),N=pxN(q))=>{if(flt(q))return PC.indexOf(q.c[r*q.w+q.w-1-i]);const j=((i-q.off)%N+N)%N;if(q.rep==='front'&&j>=q.w)return 0;return PC.indexOf(q.c[r*q.w+q.w-1-j%q.w])};
+const rowDir=(r,q=PX())=>flt(q)&&r%2?1:-1;
+const rowRuns=(r,q=PX(),N=pxN(q))=>{const o=[];for(let i=0;i<N;i++){const v=pxAt(rowDir(r,q)<0?i:N-1-i,r,q,N),t=o[o.length-1];t&&t.v===v?t.n++:o.push({v,n:1})}return o};
+const yn=(v,q=PX())=>q.pal[v].n||'色 '+(v+1);
+const pxTxt=q=>{const N=pxN(q),U=UN(q),o=[`${q.k==='s'?'正面 1 片：':''}每${U} ${N} 針，共 ${q.h} ${U}，全部短針。${flt(q)?'往返鉤，← 由右往左、→ 由左往右。':'繞圈鉤，每圈都由右往左。'}`];for(let r=0;r<q.h;r++)o.push(`第 ${r+1} ${U} ${rowDir(r,q)<0?'←':'→'}：${rowRuns(r,q,N).map(x=>`${yn(x.v,q)} ×${x.n}`).join('、')}`);if(q.k==='s')o.push(`背面 1 片：全部${yn(0,q)}，每段 ${N} 針，共 ${q.h} 段。`,'兩片正面朝外疊好，縫合左右和底部，上方留開口。');return o};
+const pxTotals=(q=PX())=>{const N=pxN(q),t=q.pal.map(()=>0);for(let r=0;r<q.h;r++)for(let i=0;i<N;i++)t[pxAt(i,r,q,N)]++;if(q.k==='s')t[0]+=N*q.h;return t};
+const shade=(c,f)=>'#'+[1,3,5].map(i=>{const v=parseInt(c.slice(i,i+2),16);return Math.round(f<0?v*(1+f):v+(255-v)*f).toString(16).padStart(2,'0')}).join('');
+// 短針針目：t='v' 正面矮胖的 V；t='b' 往返鉤時的背面（上方橫條、下方兩隻短腳）
+const spr=new Map(),SM=.3; // SM：小圖四周留白，單位是一針
+const leaf=(x,cx,cy,rx,ry,a,c)=>{x.save();x.translate(cx,cy);x.rotate(a);const P=new Path2D(`M0 ${ry}C${-rx*1.25} ${ry*.35} ${-rx*1.1} ${-ry} 0 ${-ry}C${rx*1.1} ${-ry} ${rx*1.25} ${ry*.35} 0 ${ry}Z`),g=x.createLinearGradient(-rx,0,rx,0);g.addColorStop(0,shade(c,-.14));g.addColorStop(.45,shade(c,.1));g.addColorStop(1,shade(c,-.2));x.fillStyle=g;x.fill(P);
+ if(ry>4){x.save();x.clip(P);x.lineWidth=ry*.085;for(let i=-3;i<4;i++){x.strokeStyle=i%2?shade(c,.24):shade(c,-.24);x.beginPath();x.moveTo(-rx*1.2,i*ry*.32+ry*.18);x.quadraticCurveTo(0,i*ry*.32-ry*.05,rx*1.2,i*ry*.32-ry*.22);x.stroke()}x.restore()}
+ x.strokeStyle=shade(c,-.45);x.lineWidth=Math.max(.4,Math.min(1.4,ry*.07));x.stroke(P);x.restore()};
+const sprite=(c,w,h,t)=>{const key=t+c+w+'x'+h;if(spr.has(key))return spr.get(key);if(spr.size>240)spr.clear();const m=w*SM,v=document.createElement('canvas');v.width=Math.ceil(w+2*m);v.height=Math.ceil(h+2*m);const x=v.getContext('2d'),X=m+w/2,Y=m+h/2;
+ if(t==='v'){leaf(x,X-w*.21,Y+h*.01,w*.29,h*.64,-.54,c);leaf(x,X+w*.24,Y-h*.02,w*.29,h*.64,.46,c)}else{const d=shade(c,-.1);leaf(x,X-w*.21,Y+h*.24,w*.2,h*.34,.5,d);leaf(x,X+w*.21,Y+h*.24,w*.2,h*.34,-.5,d);leaf(x,X,Y-h*.2,h*.27,w*.54,Math.PI/2,c)}spr.set(key,v);return v};
+// 把織片畫到 x0,y0（左上），每針寬 s；from、n：從右邊第幾針開始、共幾針
+const knit=(x,q,x0,y0,s,from,n,plain)=>{const at=(i,r)=>plain?0:pxAt((from+i)%N,r,q,N);const h=s*q.gs/q.gr,N=pxN(q),m=s*SM,k=Math.max(1,Math.ceil(devicePixelRatio||1));x.fillStyle=shade(q.pal[0].c,-.45);x.fillRect(x0+s*.2,y0+h*.3,n*s-s*.4,q.h*h-h*.6);for(let r=q.h-1;r>=0;r--)for(let i=0;i<n;i++)x.drawImage(sprite(q.pal[at(i,r)].c,s*k,h*k,flt(q)&&r%2?'b':'v'),x0+(n-1-i)*s-m,y0+(q.h-1-r)*h-m,Math.ceil((s+2*m)*k)/k,Math.ceil((h+2*m)*k)/k)};
+const span=(v,q=PX())=>{const N=pxN(q);if(flt(q)||v==='all')return[0,N];const a=Math.ceil(N/2);return v==='front'?[0,a]:[a,N-a]};
+const setup=c=>{const b=c.getBoundingClientRect(),d=Math.min(3,devicePixelRatio||1);c.width=Math.max(1,b.width*d);c.height=Math.max(1,b.height*d);const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);return{x,w:b.width,h:b.height,d}};
+const grid=(x,q,X,Y,s,o={})=>{const h=s*q.gs/q.gr,W=q.w*s,H=q.h*h;for(let r=0;r<q.h;r++)for(let i=0;i<q.w;i++){x.fillStyle=q.pal[PC.indexOf(q.c[r*q.w+i])].c;x.fillRect(X+i*s,Y+(q.h-1-r)*h,s+.4,h+.4)}
+ for(const big of[0,1]){x.strokeStyle=big?'#00000088':'#00000030';x.lineWidth=big?1.2:.6;x.beginPath();for(let i=0;i<=q.w;i++)if(((q.w-i)%5===0||i===0)===!!big){x.moveTo(X+i*s,Y);x.lineTo(X+i*s,Y+H)}for(let r=0;r<=q.h;r++)if((r%5===0||r===q.h)===!!big){x.moveTo(X,Y+H-r*h);x.lineTo(X+W,Y+H-r*h)}x.stroke()}
+ const f=o.f||Math.max(9,Math.min(13,h*.72)),st=h*1<f*1.05?5:1,sc=s<f*1.35?5:1;x.fillStyle='#4C617D';x.font=`500 ${f}px ${FT}`;x.textBaseline='middle';for(let r=0;r<q.h;r++){if(st>1&&(r+1)%st&&r)continue;const l=rowDir(r,q)<0;x.textAlign=l?'left':'right';x.fillText(l?'←'+(r+1):(r+1)+'→',l?X+W+5:X-5,Y+H-(r+.5)*h)}
+ x.textAlign='center';for(let i=0;i<q.w;i++)if(sc===1||(i+1)%5===0||!i)x.fillText(i+1,X+W-(i+.5)*s,Y+H+f);x.textBaseline='alphabetic'};
+/* 文字變圖案：先浮在格子上，拖到位置再放下 */
+let stamp=null,pkm=false;
+// 每個放上去的圖案有自己的編號（q.g），之後才能分開拿起來調整
+const G=q=>q.g?.length===q.c.length?q.g:'0'.repeat(q.c.length);
+const near=(q,p,d)=>{let b=-1,m=1e9;for(let r=Math.max(0,p.r-d);r<=Math.min(q.h-1,p.r+d);r++)for(let i=Math.max(0,p.i-d);i<=Math.min(q.w-1,p.i+d);i++){const k=r*q.w+i,t=(r-p.r)**2+(i-p.i)**2;if(q.c[k]!=='0'&&t<m){m=t;b=k}}return b};
+const boxOf=(q,l)=>{let a=q.w,b=q.h,e=-1,f=-1;for(const k of l){const i=k%q.w,r=k/q.w|0;a=Math.min(a,i);e=Math.max(e,i);b=Math.min(b,r);f=Math.max(f,r)}return{a,b,e,f}};
+const grpAt=(q,k0)=>{const g=G(q),id=g[k0],l=new Set([k0]);if(id!=='0'){for(let k=0;k<g.length;k++)if(g[k]===id&&q.c[k]!=='0')l.add(k);const b=boxOf(q,l);for(let r=b.b;r<=b.f;r++)for(let i=b.a;i<=b.e;i++){const k=r*q.w+i;if(g[k]==='0'&&q.c[k]!=='0')l.add(k)}return l}
+ const st=[k0];while(st.length){const k=st.pop(),i=k%q.w,r=k/q.w|0;for(let y=Math.max(0,r-2);y<=Math.min(q.h-1,r+2);y++)for(let x=Math.max(0,i-2);x<=Math.min(q.w-1,i+2);x++){const n=y*q.w+x;if(!l.has(n)&&q.c[n]!=='0'&&g[n]==='0'){l.add(n);st.push(n)}}}return l};
+const grps=q=>{const u=new Set(),o=[],g=G(q);for(const z of[1,0])for(let k=0;k<q.c.length;k++)if(q.c[k]!=='0'&&!u.has(k)&&(g[k]!=='0')===!!z){const l=grpAt(q,k);l.forEach(x=>u.add(x));o.push(l)}return o};
+// 把浮著的圖案放定；要做別的事之前都先呼叫，圖案才不會不見
+const settle=()=>{if(!stamp)return;const q=PX(),g=[...G(q)].map((v,k)=>q.c[k]==='0'?'0':v),c=stampOn();if(stamp.cut===q.c)for(const k of stamp.cells)g[k]='0';let id=1;while(id<35&&g.includes(PC[id]))id++;for(let r=0;r<stamp.h;r++)for(let i=0;i<stamp.w;i++){const x=stamp.x+i,y=stamp.y+r;if(stamp.m[r][i]&&x>=0&&y>=0&&x<q.w&&y<q.h)g[y*q.w+x]=PC[id]}const u=stamp.u||stamp;q.t={...q.t};delete q.t[PC[id]];if(u.ink)q.t[PC[id]]={t:u.t,f:u.f,v:!!u.v,thr:u.thr,h:u.h,di:u.di||0,r:stamp.rot||0};const same=c===q.c&&!stamp.pre;q.c=c;q.g=g.join('');stamp=null;if(same){store();pxPanel();pxDraw()}else commit()};
+// 新圖案先找空的地方；空位不夠但全部放得下時，把原本的往下移
+const pxPlace=n=>{const q=PX(),x=Math.round((q.w-n.w)/2),occ=[];let y=Math.round((q.h-n.h)/2),pre=null,msg='';for(let r=0;r<q.h;r++)occ.push([...q.c.slice(r*q.w+Math.max(0,x),r*q.w+Math.min(q.w,x+n.w))].some(v=>v!=='0'));
+ const all=[...q.c].flatMap((v,k)=>v!=='0'?[k]:[]);if(all.length){const runs=[];for(let t=0;t<=q.h-n.h;t++)if(!occ.slice(t,t+n.h).some(Boolean)){const l=runs[runs.length-1];l&&l[1]===t-1?l[1]=t:runs.push([t,t])}
+  if(runs.length){runs.sort((a,b)=>(b[1]-b[0])-(a[1]-a[0])||b[0]-a[0]);y=Math.ceil((runs[0][0]+runs[0][1])/2)}
+  else{const b=boxOf(q,all),H=b.f-b.b+1,left=q.h-H-n.h;if(left>=0){const gap=Math.min(2,left),lo=(left-gap)/2|0,dy=lo-b.b,g=G(q),mv=s=>Array.from({length:s.length},(_,k)=>s[k-dy*q.w]??'0').join('');pre={c:q.c,g:q.g};q.c=mv(q.c);q.g=mv(g);y=lo+H+gap;msg=dy<0?'已把原本的圖案往下移，空出位置':dy>0?'已把原本的圖案往上移，空出位置':''}else msg='空位不夠，和原本的圖案疊在一起了。可以拖角縮小'}}
+ stamp={...n,x,y,...(pre?{pre,post:q.c}:{})};pick(true);if(msg)toast(msg)};
+const stampOn=()=>{const q=PX(),a=[...q.c];if(stamp.cut===q.c)for(const k of stamp.cells)a[k]='0';for(let r=0;r<stamp.h;r++)for(let i=0;i<stamp.w;i++){const x=stamp.x+i,y=stamp.y+r;if(stamp.m[r][i]&&x>=0&&y>=0&&x<q.w&&y<q.h)a[y*q.w+x]=stamp.m[r][i]===true?PC[yc]:stamp.m[r][i]}return a.join('')};
+const WF={sans:'700 160px "Noto Sans TC"',serif:'700 160px "Noto Serif TC"',...Object.fromEntries([8,10,12].map(n=>['d'+n,`400 ${n*10}px "Fusion Pixel ${n}px Monospaced TC","Noto Sans TC"`])),d16:'400 160px DotGothic16,"Fusion Pixel 12px Monospaced TC","Noto Sans TC"'};
+// 點陣字每個大小都是分開畫的字；[字級, 倍數]
+const DS=[[8,1],[10,1],[12,1],[16,1],[10,2],[12,2],[16,2],[12,3],[16,3],[16,4]];
+const wordInk=async(t,f,v)=>{try{await document.fonts.load(WF[f],t)}catch{}const ch=[...t],c=document.createElement('canvas'),x0=c.getContext('2d',{willReadFrequently:true});x0.font=WF[f];const E=f[0]==='d'?+f.slice(1)*10+10:170;const wd=ch.map(k=>x0.measureText(k).width),W=v?Math.max(...wd):wd.reduce((a,b)=>a+b,0);c.width=Math.ceil(W)+80;c.height=(v?ch.length:1)*E+140;const x=c.getContext('2d',{willReadFrequently:true});x.font=WF[f];x.textBaseline='alphabetic';let p=40;ch.forEach((k,i)=>{if(v)x.fillText(k,40+(W-wd[i])/2,190+i*E);else{x.fillText(k,p,190);p+=wd[i]}});
+ const d=x.getImageData(0,0,c.width,c.height),A=(i,j)=>d.data[(j*c.width+i)*4+3];let a=1e9,b=1e9,e=-1,g=-1;for(let j=0;j<c.height;j++)for(let i=0;i<c.width;i++)if(A(i,j)>100){if(i<a)a=i;if(i>e)e=i;if(j<b)b=j;if(j>g)g=j}return e<0?null:{A,x:a,y:b,w:e-a+1,h:g-b+1}};
+const wordGrid=(k,f,H,thr)=>{const w=f==='dot'?Math.max(1,Math.round(k.w/10))*H:Math.max(1,Math.round(H*ro()*k.w/k.h)),h=f==='dot'?Math.max(1,Math.round(k.h/10))*H:H,m=[];for(let r=0;r<h;r++){const o=[];for(let i=0;i<w;i++){let n=0,s=0;const x0=k.x+i*k.w/w,x1=k.x+(i+1)*k.w/w,y0=k.y+(h-1-r)*k.h/h,y1=k.y+(h-r)*k.h/h;for(let y=y0+(y1-y0)/12;y<y1;y+=(y1-y0)/6)for(let x=x0+(x1-x0)/12;x<x1;x+=(x1-x0)/6){n++;s+=k.A(Math.floor(x),Math.floor(y))/255}o.push(s/n>=thr)}m.push(o)}return{w,h,m}};
+const wordInks=async(t,f,v)=>{if(f!=='dot')return wordInk(t,f,v);const o={};for(const n of[8,10,12,16]){o[n]=await wordInk(t,'d'+n,v);if(!o[n])return null}return o};
+const dotGrid=(k,di)=>({...wordGrid(k[DS[di][0]],'dot',DS[di][1],.5),di});
+let wK=0,wG=null,wAuto=true;const wordDraw=async()=>{const id=++wK,t=$('wT').value.replace(/\s+/g,''),f=$('wF').value,q=PX();$('wH').hidden=$('wHL').hidden=$('wB').hidden=$('wBL').hidden=f==='dot';const v=$('wD').value==='v',k=t?await wordInks(t,f,v):null;if(id!==wK)return;wG=null;const a=setup($('cT'));a.x.clearRect(0,0,a.w,a.h);$('wY').disabled=!k;if(!k){$('wM').textContent='請輸入文字。';return}
+ $('wH').max=Math.max(20,q.h);if(f==='dot'){let d=3;while(d>0){const g=dotGrid(k,d);if(g.w<=q.w&&g.h<=q.h)break;d--}wG={...dotGrid(k,d),ink:k,f,v,t,thr:.5}}else{if(wAuto){let H=q.h;while(H>4&&H*ro()*k.w/k.h>q.w)H--;$('wH').value=H}wG={...wordGrid(k,f,+$('wH').value,1-$('wB').value/100),ink:k,f,v,t,thr:1-$('wB').value/100}}const g=wG;$('wHL').textContent=`字高 ${g.h} ${UN(q)}`;const s=Math.min((a.w-20)/g.w,(a.h-20)/(g.h*ro()),26),X=(a.w-g.w*s)/2,Y=(a.h-g.h*s*ro())/2;for(let r=0;r<g.h;r++)for(let i=0;i<g.w;i++){a.x.fillStyle=g.m[r][i]?q.pal[yc].c:q.pal[0].c;a.x.fillRect(X+i*s,Y+(g.h-1-r)*s*ro(),s-.6,s*ro()-.6)}
+ const ov=g.w>q.w||g.h>q.h;$('wM').innerHTML=`佔 ${g.w} 針 × ${g.h} ${UN(q)}，用「${esc(yn(yc))}」。`+(ov?`<span class="warn">比圖案的 ${q.w} × ${q.h} 大，超出的部分會被切掉。</span>`:'放上去之後還能換大小。')};
+$('tAdd').onclick=()=>{if(yc===0&&PX().pal.length>1){yc=1;yarns()}wAuto=true;$('dlgW').showModal();wordDraw()};$('wT').oninput=$('wF').onchange=$('wD').onchange=()=>{wAuto=true;wordDraw()};$('wH').oninput=()=>{wAuto=false;wordDraw()};$('wB').oninput=()=>wordDraw();$('wN').onclick=()=>$('dlgW').close();
+$('wY').onclick=()=>{if(!wG)return;settle();pxPlace(wG);$('dlgW').close();stShow()};
+/* 浮著的圖案調大小：羊換成該大小的版本、文字重新描、其他圖案用面積取樣 */
+const scaleM=(m,W,H)=>{const w=m[0].length,h=m.length,cnt={};m.flat().forEach(v=>cnt[v]=(cnt[v]||0)+1);const o=[];for(let r=0;r<H;r++){const l=[];for(let i=0;i<W;i++){const t=new Map(),x0=i*w/W,x1=(i+1)*w/W,y0=r*h/H,y1=(r+1)*h/H;for(let y=Math.floor(y0);y<Math.min(h,Math.ceil(y1-1e-9));y++)for(let x=Math.floor(x0);x<Math.min(w,Math.ceil(x1-1e-9));x++){const a=(Math.min(x+1,x1)-Math.max(x,x0))*(Math.min(y+1,y1)-Math.max(y,y0)),v=m[y][x];t.set(v,(t.get(v)||0)+a)}l.push([...t].sort((a,b)=>{const d=b[1]*(b[0]===false?.9:1)-a[1]*(a[0]===false?.9:1);return Math.abs(d)>1e-6?d:cnt[a[0]]-cnt[b[0]]})[0][0])}o.push(l)}return{w:W,h:H,m:o}};
+const artAt=(art,w,col)=>{const A=ARTS[art],S=(A[w]||A[16]).map(r=>[...r].map(v=>v>0&&(col[v-1]||col[0])));return A[w]?{w,h:S.length,m:S}:scaleM(S,w,Math.round(w*S.length/16))};
+// 轉 90 度：u 是沒轉過的圖，w/h/m 是轉完的樣子
+const quart=n=>({...n,w:n.h,h:n.w,m:Array.from({length:n.w},(_,r)=>Array.from({length:n.h},(_,i)=>n.m[i][n.w-1-r]))});
+const quarts=(n,k)=>{for(;k-->0;)n=quart(n);return n};
+// 下一個大小；d 是 1 或 -1，沒有就回傳 null
+const stNext=d=>{const q=PX(),z=stamp.u||stamp,rt=stamp.rot||0,gw=rt%2?q.h:q.w;let n=null;
+ if(z.col){const w=z.w+d*(z.w+(d>0?0:-1)>=16?4:2);if(w>=8)n=artAt(z.art,w,z.col)}
+ else if(z.ink){if(z.f==='dot'){if(DS[z.di+d])n=dotGrid(z.ink,z.di+d)}else if(z.h+d>=4)n=wordGrid(z.ink,z.f,z.h+d,z.thr);if(n&&z.tc)n.m=n.m.map(l=>l.map(x=>x&&z.tc))}
+ else if(z.src){const w0=z.src[0].length,h0=z.src.length;const w=z.w+d*((gw-z.w)%2===0&&w0>3?2:1);const h=Math.max(1,Math.round(w*h0/w0));if(w>=Math.min(3,w0))n=w===w0?{w,h:h0,m:z.src}:scaleM(z.src,w,h)}
+ if(!n)return null;const k={...z,...n},o=quarts({w:n.w,h:n.h,m:n.m},rt);return d<0||(o.w<=q.w&&o.h<=q.h)?{...o,u:k}:null};
+const stPut=(n,up)=>{const q=PX(),x=stamp.x+(stamp.w-n.w)/2,y=stamp.y+(stamp.h-n.h)/2,f=up?Math.floor:Math.ceil,cl=(v,m)=>m<0?Math.round(m/2):Math.min(Math.max(0,v),m);stamp={...stamp,...n,x:cl(f(x),q.w-n.w),y:cl(f(y),q.h-n.h)}};
+const stSize=d=>{const n=stamp&&stNext(d);if(!n)return false;stPut(n,d>0);stBar();pxDraw();return true};
+const stTurn=()=>{if(!stamp)return;const u=stamp.u||stamp,q=PX();stPut({...quart({w:stamp.w,h:stamp.h,m:stamp.m}),u:{...u},rot:((stamp.rot||0)+1)%4},(stamp.rot||0)%2===0);let g=0;while((stamp.w>q.w||stamp.h>q.h)&&g++<60&&stSize(-1));stBar();pxDraw();if(g)toast('轉過來放不下，已經縮小到剛好')};
+const stBar=()=>{$('stB').hidden=!stamp;if(!stamp)return;$('stS').textContent=`${stamp.w} × ${stamp.h}`;$('stM').disabled=!stNext(-1);$('stP').disabled=!stNext(1)};
+const stShow=()=>{if($('px').dataset.pv==='v')$('px').dataset.pv='g';pxPanel();pxFit()};
+$('stM').onclick=()=>stSize(-1);$('stP').onclick=()=>stSize(1);$('stR').onclick=stTurn;
+const addArt=(art,need)=>{settle();const q=PX(),n=q.pal.length,col=need.map(([c,m])=>{let i=q.pal.findIndex(p=>p.c.toUpperCase()===c);if(i<0&&q.pal.length<36)i=q.pal.push({c,n:m})-1;return PC[Math.max(0,i)]});
+ // 放得下的最大尺寸
+ const all=[...q.c].flatMap((v,k)=>v!=='0'?[k]:[]),b=all.length?boxOf(q,all):null,left=q.h-(b?b.f-b.b+3:0),W=[14,12,10,8],z=artAt(art,W.find(w=>w<=q.w&&ARTS[art][w].length<=left)||W.find(w=>w<=q.w&&ARTS[art][w].length<=q.h)||8,col);pxPlace({...z,art,col,pn:n,pl:q.pal.length});yarns();stShow()};
+$('tShp').onclick=()=>addArt('sheep',[['#D9A441','金'],['#FDF3E1','米白'],['#464640','炭黑']]);$('tIng').onclick=()=>addArt('ingot',[['#D9A441','金'],['#FDF3E1','米白']]);
+// 只刪掉浮著的這一個
+const stDel=()=>{const q=PX(),z=stamp;if(!z)return;if(z.cut!==q.c){$('stN').onclick();return}const c=[...q.c],g=[...G(q)];for(const k of z.cells)c[k]=g[k]='0';q.c=c.join('');q.g=g.join('');stamp=null;commit();toast('已刪除這個圖案。按復原可以找回')};$('stD').onclick=stDel;
+// 把格子上的圖案拿起來縮放
+const pick=v=>{pkm=v;$('xScl').setAttribute('aria-pressed',v);pxTool(pt4)};
+$('xScl').onclick=()=>{if(stamp){toast('拖四個角縮放，或按上面的按鈕');return}const q=PX(),l=grps(q);if(!l.length){toast('格子上還沒有圖案');return}if(l.length===1){lift(l[0]);return}if($('px').dataset.pv==='v'){$('px').dataset.pv='g';pxPanel();pxFit()}pick(true);toast('點一下要調整的圖案')};
+const lift=l=>{pick(true);const q=PX(),mt=q.t?.[[...l].map(k=>G(q)[k]).find(v=>v!=='0')],{a,b,e,f}=boxOf(q,l),w=e-a+1,h=f-b+1,m=[];for(let r=0;r<h;r++)m.push(Array.from({length:w},(_,i)=>{const k=(b+r)*q.w+a+i;return l.has(k)&&q.c[k]}));
+ let u={w,h,m},rot=0,col=null;for(const art in ARTS)for(let k=0;k<4&&!col;k++){const t=quarts({w,h,m},(4-k)%4),S=ARTS[art][t.w];if(!S||S.length!==t.h)continue;col=[];if(S.every((l,r)=>[...l].every((v,i)=>v==='0'?!t.m[r][i]:t.m[r][i]&&(col[v-1]??=t.m[r][i])===t.m[r][i]))){u={...t,col,art};rot=k}else col=null}
+ if(!col)u.src=m;stamp={w,h,m,x:a,y:b,cut:q.c,cells:[...l],u,rot};if(mt&&!col)(async()=>{const me=stamp,k=await wordInks(mt.t,mt.f,mt.v);if(!k||stamp!==me)return;const n=mt.f==='dot'?dotGrid(k,mt.di):wordGrid(k,mt.f,mt.h,mt.thr),o=quarts({w,h,m},(4-mt.r)%4),cs=new Set(m.flat().filter(Boolean));if(cs.size!==1||n.w!==o.w||n.h!==o.h||!n.m.every((x,r)=>x.every((v,i)=>v===!!o.m[r][i])))return;stamp.u={...n,m:o.m,ink:k,f:mt.f,v:mt.v,t:mt.t,thr:mt.thr,tc:[...cs][0]};stamp.rot=mt.r;stBar()})();if($('px').dataset.pv==='v'){stShow()}else{pxPanel();pxDraw()}};
+$('stN').onclick=()=>{const q=PX();if(stamp?.pn&&q.pal.length===stamp.pl){q.pal.length=stamp.pn;yc=Math.min(yc,stamp.pn-1);yarns()}if(stamp?.pre&&q.c===stamp.post){q.c=stamp.pre.c;q.g=stamp.pre.g;store()}stamp=null;pxPanel();pxDraw()};$('stY').onclick=settle;
+document.addEventListener('click',ev=>{if(stamp&&ev.target.closest?.('#save,#export,#new,#open,#addPart,#yDel,#xClr,[data-pt]'))settle();if(pkm&&ev.target.closest?.('[data-pt]'))pick(false)},true);addEventListener('pagehide',()=>settle());
+const stMid=()=>{const b=$('cG').getBoundingClientRect(),q=PX();return{x:b.left+b.width/2+pxV.x+(stamp.x+stamp.w/2)*pxV.k,y:b.top+b.height/2+pxV.y+(q.h-stamp.y-stamp.h/2)*pxV.k*ro()}};
+const stGrip=ev=>{const c=stMid(),t=ev.pointerType==='touch'?26:15;return Math.abs(Math.abs(ev.clientX-c.x)-stamp.w*pxV.k/2)<t&&Math.abs(Math.abs(ev.clientY-c.y)-stamp.h*pxV.k*ro()/2)<t};
+let pxT=0;const pxDraw=()=>{cancelAnimationFrame(pxT);pxT=requestAnimationFrame(()=>{if(doc.kind!=='pix')return;const q=stamp?{...PX(),c:stampOn()}:PX(),a=setup($('cG'));grid(a.x,q,a.w/2+pxV.x,a.h/2+pxV.y,pxV.k);if(mir){const X=a.w/2+pxV.x+q.w*pxV.k/2;a.x.strokeStyle='#D9966B';a.x.lineWidth=2;a.x.setLineDash([6,5]);a.x.beginPath();a.x.moveTo(X,0);a.x.lineTo(X,a.h);a.x.stroke()}
+ if(stamp){const h=pxV.k*ro(),X=a.w/2+pxV.x+stamp.x*pxV.k,Y=a.h/2+pxV.y+(q.h-stamp.y-stamp.h)*h;const dn=Y<66&&Y+stamp.h*h<a.h-66;$('stB').style.top=dn?'auto':'';$('stB').style.bottom=dn?'10px':'';a.x.strokeStyle='#D9966B';a.x.lineWidth=2.5;a.x.setLineDash([6,4]);a.x.strokeRect(X-2,Y-2,stamp.w*pxV.k+4,stamp.h*h+4);a.x.setLineDash([]);a.x.fillStyle='#fff';for(const cx of[X-2,X+stamp.w*pxV.k+2])for(const cy of[Y-2,Y+stamp.h*h+2]){a.x.beginPath();a.x.arc(cx,cy,7,0,7);a.x.fill();a.x.stroke()}}
+ const b=setup($('cV')),v=q.k==='f'?'all':q.k==='s'&&pvw==='all'?'front':pvw,[f,n]=span(v,q),ph=b.h-($('pxVs').offsetHeight?62:16),s=Math.min((b.w-28)/n,(ph-16)/(q.h*ro())),D=b.d,sd=Math.max(1,Math.floor(s*D))/D;const kx=(b.w-n*sd)/2,ky=Math.max(12,(ph-q.h*sd*ro())/2+6);knit(b.x,q,kx,ky,sd,f,n,q.k==='s'&&v==='back');const bl=$('xBill').value;if(bl){const cm=sd*q.gs/10,long=bl==='1'?16:8,tall=q.h/q.gr>=n/q.gs,bw=(tall?Math.min(7,long):Math.max(7,long))*cm,bh=(tall?Math.max(7,long):Math.min(7,long))*cm,X=b.w/2-bw/2,Y=ky+q.h*sd*ro()/2-bh/2;b.x.setLineDash([8,5]);b.x.lineWidth=4;b.x.strokeStyle='#ffffffcc';b.x.strokeRect(X,Y,bw,bh);b.x.lineWidth=2;b.x.strokeStyle='#2F5D9B';b.x.strokeRect(X,Y,bw,bh);b.x.setLineDash([])}})};
+const pxFit=()=>{if(doc.kind!=='pix')return;const b=$('cG').getBoundingClientRect(),q=PX();pxV.k=Math.max(2,Math.min(40,(b.width-90)/q.w,(b.height-56)/(q.h*ro())));pxV.x=-q.w*pxV.k/2;pxV.y=-q.h*pxV.k*ro()/2-8;pxDraw()};
+const pxTool=t=>{pt4=t;$('xScl').setAttribute('aria-pressed',pkm);qa('[data-pt]').forEach(b=>b.setAttribute('aria-pressed',!pkm&&b.dataset.pt===t))};
+const yarns=()=>{const q=PX();yc=Math.min(yc,q.pal.length-1);$('yarns').innerHTML=q.pal.map((p,i)=>`<div class="yarn${i===yc?' on':''}"><button class="sw" data-y="${i}" style="background:${p.c}" aria-label="用${esc(yn(i))}" aria-pressed="${i===yc}"></button><input type="text" id="yn${i}" data-yn="${i}" value="${esc(p.n)}" maxlength="20" placeholder="${i?'毛線名稱或色號':'底色'}" aria-label="毛線名稱"><label title="改顏色"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${IC.gear}"/></svg><input type="color" data-yc="${i}" value="${p.c}" aria-label="改${esc(yn(i))}的顏色"></label></div>`).join('');$('yDel').disabled=yc===0||q.pal.length<3;$('yAdd').disabled=q.pal.length>=36};
+const pxPanel=()=>{if(stamp?.cut&&stamp.cut!==PX().c)stamp=null;stBar();const q=PX(),N=pxN(q),f=(i,v)=>{if(document.activeElement!==$(i))$(i).value=v};f('xW',q.w);f('xH',q.h);f('xK',q.k);f('xR',q.rep);const r1=v=>Math.round(v*10)/10,fw=q.k==='r'?N/2:N,cw=fw/q.gs*10,ch=q.h/q.gr*10;f('xGs',r1(q.gs));f('xGr',r1(q.gr));f('xMw',r1(cw));f('xMh',r1(ch));$('xGrL').textContent='10 公分幾'+UN(q);$('xHL').textContent=`圖案高（${UN(q)}）`;$('xRT').textContent=`每${UN(q)}換色順序`;
+ {const a=Math.min(cw,ch),b=Math.max(cw,ch),ok=(x,y)=>a>=Math.min(x,y)&&b>=Math.max(x,y),d=(x,y)=>`短邊多 ${r1(a-Math.min(x,y))}、長邊多 ${r1(b-Math.max(x,y))} 公分`;$('xBm').innerHTML=ok(16,7)?`千元鈔不用對折就放得進去，${d(16,7)}。`:ok(8,7)?`千元鈔要<b>對折</b>才放得進去，${d(8,7)}。整張需要至少 16 × 7 公分。`:'<span class="warn">千元鈔對折（8 × 7 公分）也放不進去。</span>'}
+ f('xN',q.N);f('xO',q.off+1);const rd=q.k==='r',bs=parts.filter(p=>['body','round','oval'].includes(p.d.kind)&&partPts(p));
+ $('xL').innerHTML='<option value="">自己填</option>'+bs.map(p=>`<option value="${esc(p.id)}">跟「${esc(p.name)}」一樣（${partPts(p)} 針）</option>`).join('');const lk=bs.some(p=>p.id===q.link);$('xL').value=lk?q.link:'';for(const i of['xR','xL','xO'])$(i).hidden=!rd,document.querySelector(`label[for=${i}]`).hidden=!rd;$('xN').hidden=$('xNL').hidden=!rd||lk;$('pxVs').style.display=q.k==='f'?'none':'';document.querySelector('[data-vw=all]').hidden=!rd;
+ let m='';if(rd&&q.rep==='tile'){if(N%q.w===0)m=`圖案剛好重複 ${N/q.w} 次。`;else{const d=[];for(let w=2;w<=Math.min(N,200);w++)if(N%w===0)d.push(w);d.sort((a,b)=>Math.abs(a-q.w)-Math.abs(b-q.w));m=`<span class="warn">${N} 針放不下整數個 ${q.w} 針的圖案，接縫會斷掉。</span> 圖案寬改成 ${d.slice(0,3).sort((a,b)=>a-b).join('、')} 針就能剛好。`}}else if(rd)m=N<q.w*2?`<span class="warn">一圈只有 ${N} 針，正面大約 ${Math.ceil(N/2)} 針，圖案會繞到背面。</span>`:`正面 ${Math.ceil(N/2)} 針、背面 ${N-Math.ceil(N/2)} 針，背面是底色。`;$('xMsg').innerHTML=m;
+ if(q.k==='s')m='正面照圖案鉤，背面一片全是底色，兩片縫起來。數段數時，正反面交錯的兩段看起來像一條橫紋。';$('xMsg').innerHTML=m;
+ const t=pxTotals(q),A=t.reduce((a,b)=>a+b,0);$('xCnt').innerHTML=q.pal.map((p,i)=>t[i]?`<div><span><i style="background:${p.c}"></i>${esc(yn(i))}</span><span>${t[i]} 針（${Math.round(t[i]/A*100)}%）</span></div>`:'').join('');
+ $('xDir').textContent=rd?`每圈 ${N} 針，由右往左看。第 1 圈在最下面。`:`${q.k==='s'?'這是正面那一片。':''}每段 ${N} 針，← 由右往左、→ 由左往右。第 1 段在最下面。`;let h='';for(let r=0;r<q.h;r++)h+=`<li><b>${rowDir(r,q)<0?'←':'→'} ${r+1}</b><span>${rowRuns(r,q,N).map(x=>`<span><i style="background:${q.pal[x.v].c}"></i>${esc(yn(x.v))} <b>×${x.n}</b></span>`).join('')}</span></li>`;$('xRows').innerHTML=h;
+ yarns();pxTool(pt4);$('xMir').setAttribute('aria-pressed',mir);qa('[data-vw]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.vw===pvw));if(!$('px').dataset.pv)$('px').dataset.pv='g';qa('[data-pv]').forEach(b=>b.setAttribute&&b.id!=='px'&&b.setAttribute('aria-pressed',b.dataset.pv===$('px').dataset.pv))};
+/* 畫格子 */
+const cell=ev=>{const b=$('cG').getBoundingClientRect(),q=PX(),i=Math.floor((ev.clientX-b.left-b.width/2-pxV.x)/pxV.k),r=q.h-1-Math.floor((ev.clientY-b.top-b.height/2-pxV.y)/(pxV.k*ro()));return{i,r}};
+const setC=(a,i,r,v)=>{const q=PX();if(i<0||r<0||i>=q.w||r>=q.h)return;a[r*q.w+i]=PC[v];if(mir)a[r*q.w+q.w-1-i]=PC[v]};
+const line=(a,p,n,v)=>{const d=Math.max(Math.abs(n.i-p.i),Math.abs(n.r-p.r),1);for(let t=0;t<=d;t++)setC(a,Math.round(p.i+(n.i-p.i)*t/d),Math.round(p.r+(n.r-p.r)*t/d),v)};
+const flood=(i,r,v)=>{const q=PX(),a=[...q.c],go1=(i,r)=>{if(i<0||r<0||i>=q.w||r>=q.h)return;const o=a[r*q.w+i];if(o===PC[v])return;const st=[[i,r]];while(st.length){const[x,y]=st.pop();if(x<0||y<0||x>=q.w||y>=q.h||a[y*q.w+x]!==o)continue;a[y*q.w+x]=PC[v];st.push([x+1,y],[x-1,y],[x,y+1],[x,y-1])}};go1(i,r);if(mir)go1(q.w-1-i,r);q.c=a.join('')};
+const cG=$('cG');
+cG.addEventListener('pointerdown',ev=>{document.activeElement?.blur?.();pxP.set(ev.pointerId,ev);try{cG.setPointerCapture(ev.pointerId)}catch{}const q=PX();if(pxP.size===2){if(pxA?.t==='pen'&&pxA.o!=null){q.c=pxA.o}const[a,b]=[...pxP.values()];pxA={t:'pinch',d:Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY),mx:(a.clientX+b.clientX)/2,my:(a.clientY+b.clientY)/2};pxDraw();return}if(pxP.size>2)return;
+ if(pkm&&!stamp&&!space&&!ev.button){const p=cell(ev),k=near(q,p,1);if(k>=0){lift(grpAt(q,k));pxA={t:'st',i:p.i-stamp.x,r:p.r-stamp.y,p}}else toast('點圖案可以調整；要畫格子請先選畫筆');return}
+ if(stamp&&!space&&!ev.button){if(stGrip(ev)){pxA={t:'sz'};return}const p=cell(ev);pxA={t:'st',i:p.i-stamp.x,r:p.r-stamp.y,p,out:p.i<stamp.x||p.r<stamp.y||p.i>=stamp.x+stamp.w||p.r>=stamp.y+stamp.h};return}
+ if(space||ev.button===1){ev.preventDefault();pxA={t:'pan',x:ev.clientX-pxV.x,y:ev.clientY-pxV.y};return}if(ev.button)return;const p=cell(ev),inn=p.i>=0&&p.r>=0&&p.i<q.w&&p.r<q.h;if(pt4==='pick'){if(inn){yc=PC.indexOf(q.c[p.r*q.w+p.i]);pxTool('pen');yarns()}return}
+ if(pt4==='fill'){pxA={t:'fill',p,o:null};return}pxA={t:'pen',p,o:q.c,a:[...q.c],v:pt4==='era'?0:yc};line(pxA.a,p,p,pxA.v);q.c=pxA.a.join('');pxDraw()});
+cG.addEventListener('pointermove',ev=>{if(!pxP.has(ev.pointerId))return;pxP.set(ev.pointerId,ev);if(!pxA)return;if(pxA.t==='sz'){const c=stMid(),dw=2*Math.abs(ev.clientX-c.x)/pxV.k,dh=2*Math.abs(ev.clientY-c.y)/pxV.k/ro(),w=Math.max(dw,dh*stamp.w/stamp.h);for(let g=0;g<60;g++){const d=w>stamp.w?1:-1,n=stNext(d);if(!n||Math.abs(n.w-w)>=Math.abs(stamp.w-w))break;stSize(d)}return}if(pxA.t==='st'){const p=cell(ev);if(p.i!==pxA.p.i||p.r!==pxA.p.r)pxA.mv=1;stamp.x=p.i-pxA.i;stamp.y=p.r-pxA.r;pxDraw();return}if(pxA.t==='pan'){pxV.x=ev.clientX-pxA.x;pxV.y=ev.clientY-pxA.y;pxDraw()}
+ if(pxA.t==='pinch'&&pxP.size===2){const[a,b]=[...pxP.values()],d=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY),mx=(a.clientX+b.clientX)/2,my=(a.clientY+b.clientY)/2;pxV.x+=mx-pxA.mx;pxV.y+=my-pxA.my;pxZoom(d/pxA.d,mx,my);Object.assign(pxA,{d,mx,my})}
+ if(pxA.t==='pen'){const es=ev.getCoalescedEvents?.()||[];for(const e of es.length?es:[ev]){const n=cell(e);line(pxA.a,pxA.p,n,pxA.v);pxA.p=n}PX().c=pxA.a.join('');pxDraw()}});
+const pxUp=ev=>{pxP.delete(ev.pointerId);const a=pxA;if(a?.t==='pinch'){if(!pxP.size)pxA=null;return}pxA=null;if(!a)return;if(a.t==='st'&&a.out&&!a.mv&&stamp&&ev.type==='pointerup'){const k=near(PX(),a.p,1);if(k>=0&&!(stamp.cut===PX().c&&stamp.cells.includes(k))){settle();lift(grpAt(PX(),k))}else if(k<0)settle()}if(a.t==='fill'&&ev.type==='pointerup'){const o=PX().c;flood(a.p.i,a.p.r,yc);if(o!==PX().c)commit()}if(a.t==='pen'&&a.o!==PX().c)commit()};
+cG.addEventListener('pointerup',pxUp);cG.addEventListener('pointercancel',pxUp);
+const pxZoom=(f,cx,cy)=>{const b=cG.getBoundingClientRect(),k=Math.max(2,Math.min(90,pxV.k*f)),x=cx-b.left-b.width/2,y=cy-b.top-b.height/2,g=k/pxV.k;pxV.x=x-(x-pxV.x)*g;pxV.y=y-(y-pxV.y)*g;pxV.k=k;pxDraw()};
+cG.addEventListener('wheel',ev=>{ev.preventDefault();if(ev.shiftKey){pxV.x-=ev.deltaY||ev.deltaX;pxDraw()}else pxZoom(Math.exp(-ev.deltaY*(ev.ctrlKey?.01:.0015)),ev.clientX,ev.clientY)},{passive:false});
+qa('[data-pt]').forEach(b=>b.onclick=()=>pxTool(b.dataset.pt));$('xFit').onclick=pxFit;$('xMir').onclick=()=>{mir=!mir;pxPanel();pxDraw()};
+$('xClr').onclick=()=>{const q=PX();q.c='0'.repeat(q.w*q.h);q.g='';q.t={};commit();toast('已清成底色。按復原可以找回')};
+// 平移：移出去的會從另一邊回來，不會不見
+qa('[data-mvp]').forEach(b=>b.onclick=()=>{const q=PX(),[dx,dy]=b.dataset.mvp.split(',').map(Number),a=[];if(stamp){stamp.x+=dx;stamp.y+=dy;pxDraw();return}for(let r=0;r<q.h;r++)for(let i=0;i<q.w;i++)a.push(mod(r-dy,q.h)*q.w+mod(i-dx,q.w));const o=G(q);q.c=a.map(k=>q.c[k]).join('');q.g=a.map(k=>o[k]).join('');commit()});
+qa('[data-vw]').forEach(b=>b.onclick=()=>{pvw=b.dataset.vw;pxPanel();pxDraw()});qa('#pxTabs button').forEach(b=>b.onclick=()=>{$('px').dataset.pv=b.dataset.pv;pxPanel();pxDraw()});
+$('yarns').addEventListener('click',ev=>{const y=ev.target.dataset.y;if(y!=null){yc=+y;if(pt4==='era'||pt4==='pick')pxTool('pen');yarns()}});
+$('yarns').addEventListener('change',ev=>{const d=ev.target.dataset,q=PX();if(d.yn!=null)q.pal[d.yn].n=ev.target.value.trim();else if(d.yc!=null)q.pal[d.yc].c=ev.target.value;else return;ev.target.blur();commit()});
+$('yarns').addEventListener('input',ev=>{const d=ev.target.dataset;if(d.yc!=null){PX().pal[d.yc].c=ev.target.value;pxDraw()}});
+$('yAdd').onclick=()=>{const q=PX(),L=['#667C99','#D9966B','#5E8461','#E3A7B4','#8A6A9C','#F2C94C'];q.pal.push({c:L.find(c=>!q.pal.some(p=>p.c===c))||'#888888',n:''});yc=q.pal.length-1;commit()};
+$('yDel').onclick=()=>{const q=PX(),d=yc;q.c=[...q.c].map(x=>{const v=PC.indexOf(x);return PC[v===d?0:v>d?v-1:v]}).join('');q.pal.splice(d,1);yc=Math.max(0,d-1);commit();toast('已刪除這個顏色，用到的格子改成底色')};
+// 改尺寸：左右置中、底部對齊
+const resize=(w,h)=>{const q=PX(),dx=Math.floor((w-q.w)/2),a=[],b=[],o=G(q);for(let r=0;r<h;r++)for(let i=0;i<w;i++){const x=i-dx,t=r<q.h&&x>=0&&x<q.w;a.push(t?q.c[r*q.w+x]:'0');b.push(t?o[r*q.w+x]:'0')}if(q.k==='r'&&q.N===q.w*2)q.N=w*2;Object.assign(q,{w,h,c:a.join(''),g:b.join('')})};
+const pxSet=(i,f)=>$(i).onchange=()=>{f($(i).value,PX());$(i).blur();commit();pxFit()};
+pxSet('xW',(v,q)=>resize(num(v||q.w,q.w,2,200)|0,q.h));pxSet('xH',(v,q)=>resize(q.w,num(v||q.h,q.h,2,300)|0));pxSet('xK',(v,q)=>q.k=v);pxSet('xR',(v,q)=>q.rep=v);pxSet('xL',(v,q)=>{if(!v&&q.link)q.N=pxN(q);q.link=v});pxSet('xN',(v,q)=>q.N=num(v||q.N,q.N,2,500)|0);pxSet('xO',(v,q)=>q.off=(num(v||1,1,1,500)|0)-1);pxSet('xGs',(v,q)=>q.gs=num(v||q.gs,q.gs,3,80));pxSet('xGr',(v,q)=>q.gr=num(v||q.gr,q.gr,3,80));
+pxSet('xMw',(v,q)=>{v=num(v,0,0,500);if(v>0)q.gs=Math.min(80,Math.max(3,(q.k==='r'?pxN(q)/2:pxN(q))/v*10))});pxSet('xMh',(v,q)=>{v=num(v,0,0,500);if(v>0)q.gr=Math.min(80,Math.max(3,q.h/v*10))});$('xBill').onchange=pxDraw;
+$('xCopy').onclick=()=>$('copyTxt').click();
+/* 配色圖匯出 */
+const pxPage=async(W,H,bg,o)=>{const q=PX(),u=Math.min(W,H)/1080,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),m=o.m*u,ti=o.title&&[doc.title,o.part].filter(Boolean).join('　'),t=pxTotals(q),us=o.leg?q.pal.map((p,i)=>i).filter(i=>t[i]):[],cols=Math.max(1,Math.floor((W-2*m)/(300*u))),LH=us.length?Math.ceil(us.length/cols)*50*u+24*u:0,TH=ti?120*u:0;try{await Promise.all([document.fonts.load(`700 ${64*u}px "Noto Serif TC"`,ti||'織'),document.fonts.load('500 14px "Noto Sans TC"',q.pal.map((p,i)=>yn(i)).join('')+'0123456789針')])}catch{}
+ if(bg){x.fillStyle=bg;x.fillRect(0,0,W,H)}if(ti){let f=64*u;x.fillStyle='#464640';x.textAlign='center';do{x.font=`700 ${f}px "Noto Serif TC",serif`;f*=.94}while(x.measureText(ti).width>W-2*m&&f>24*u);x.fillText(ti,W/2,m+58*u)}
+ const Y=m+TH,A=H-2*m-TH-LH,cw=(W-2*m-40*u)/2,f=17*u,R=ro(),s=Math.floor(Math.min((cw-70*u)/q.w,(A-40*u)/(q.h*R))),gw=q.w*s,gh=q.h*s*R;grid(x,q,m+(cw-gw)/2,Y+(A-gh-30*u)/2,s,{f:Math.min(f,Math.max(11*u,s*R*.8))});
+ const[a,n]=span('front',q),z=Math.floor(Math.min(cw/n,(A-40*u)/(q.h*R)));knit(x,q,m+cw+40*u+(cw-n*z)/2,Y+(A-q.h*z*R-30*u)/2,z,a,n);
+ us.forEach((v,i)=>{const w=(W-2*m)/cols,X=m+i%cols*w,yy=H-m-LH+24*u+Math.floor(i/cols)*50*u;x.fillStyle=q.pal[v].c;x.fillRect(X,yy,34*u,34*u);x.strokeStyle='#46464066';x.lineWidth=u;x.strokeRect(X,yy,34*u,34*u);x.textAlign='left';x.fillStyle='#464640';x.font=`500 ${24*u}px ${FT}`;x.fillText(`${yn(v)}　${t[v]} 針`,X+46*u,yy+26*u)});return c};
+// 換色順序：排成兩欄，太長就換頁
+const pxTextPages=(W,H,o)=>{const u=W/1080,m=70*u,q=PX(),ls=pxTxt(q),cs=[];let c,x,y,col;const cw=(W-2*m-40*u)/2,np=()=>{c=document.createElement('canvas');c.width=W;c.height=H;x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,W,H);x.fillStyle='#464640';x.textAlign='left';x.font=`700 ${34*u}px "Noto Serif TC",serif`;x.fillText([doc.title,o.part,'換色順序'].filter(Boolean).join('　'),m,m+34*u);y=m+90*u;col=0;cs.push(c)};np();
+ ls.forEach((l,j)=>{x.font=`500 ${19*u}px ${FT}`;const wd=j?cw:W-2*m,out=[];let cur='';for(const tk of l.split(/(?<=[、：。，])/)){if(x.measureText(cur+tk).width>wd&&cur){out.push(cur);cur='　　'+tk}else cur+=tk}out.push(cur);if(y+out.length*28*u>H-m){if(col===0){col=1;y=m+(cs.length===1?140:90)*u}else np();x.font=`500 ${19*u}px ${FT}`}for(const a of out){x.fillText(a,m+col*(cw+40*u),y);y+=28*u}y+=j?7*u:22*u});return cs};
+const pxSvg=()=>{const q=PX(),h=20*ro();let o='';for(let r=0;r<q.h;r++)for(let i=0;i<q.w;i++)o+=`<rect x="${i*20}" y="${R((q.h-1-r)*h)}" width="20" height="${R(h)}" fill="${q.pal[PC.indexOf(q.c[r*q.w+i])].c}" stroke="#000" stroke-opacity=".2" stroke-width=".5"/>`;return`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${q.w*20} ${R(q.h*h)}" width="${q.w*20}" height="${R(q.h*h)}">${o}</svg>`};
+/* ---------- 啟動 ---------- */
+const sample=()=>{doc.title='範例：平面圓形';let p=null;[[[['sc',6]],1],[[['si',1]],6],[[['sc',1],['si',1]],6],[[['sc',2],['si',1]],6],[[['sc',3],['si',1]],6]].forEach(([q,rep])=>{const g={id:nid(),kind:'round',seq:q.map(([s,q])=>({s,q})),rep,turn:'auto',man:false,start:0,dir:-1};g.r=R(autoR(g,p));doc.els.push(...build(g,COL[0]));doc.groups.push(g);p=g});doc.div=30;doc.els.filter(e=>e.s==='si').forEach(e=>e.c=COL[2]);doc.els.push({id:nid(),k:'st',s:'mr',x:0,y:0,r:0,z:1,m:0,c:COL[0]})};
+const boot=h=>{let ok=0;try{const j=h?.book||h?.doc||JSON.parse(localStorage.getItem(KEY));if(j){useBook(cleanBook(j));ok=1}}catch{}if(!ok){sample();parts=[{id:nid(),name:'底',d:doc}];ai=0}$('rep').value=6;$('start').value=0;$('turn').value=doc.auto?'auto':'none';kind=doc.kind;if(kind==='body')suggest();const l=fl(kind)?[]:same(kind).filter(g=>!g.hand),q=l.length&&quick(count(gEls(l[l.length-1])).n,6);if(q)seq=q.seq;else{seq=[{s:'sc',q:kind==='oval'?1:6}];$('rep').value=1}
+ palette();sheet('');commit();drawTabs();drawSeq();fit();document.fonts?.ready.then(()=>draw());const ro=new ResizeObserver(apply);ro.observe($('cv'))};
+window.claude?.hot?.snapshot?.(()=>({book:book()}));
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data);
+}
+</script></body></html>
